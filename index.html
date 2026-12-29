@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le hub de Seb</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direct et rangé, un tableau de bord personnel
+   IDEA: le sommaire d'un carnet, une ligne de couleur par rubrique
+   PICTURE: de grandes tuiles à toucher, chacune avec sa pastille
+   COLOUR and TYPE: blanc franc ou noir mat, encre, une couleur par site ; Archivo
+   LAYOUT: une colonne sur téléphone, grille sur grand écran, rubriques titrées */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#191919);--card:light-dark(#f4f4f2,#232323);--ink:light-dark(#191919,#efefef);--muted:light-dark(#666666,#9c9c9c);--line:light-dark(#e2e2de,#383838)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:clamp(24px,6vw,56px) 16px 48px}
+h1{font:800 clamp(36px,9vw,56px)/1.05 Archivo,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:800 20px/1.2 Archivo,sans-serif;margin:32px 0 12px}
+p{margin:0}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+a.t{display:flex;flex-direction:column;gap:6px;padding:16px 16px 16px 22px;border-radius:20px;background:var(--card);color:inherit;text-decoration:none;position:relative;overflow:hidden;min-height:112px;transition:transform .12s}
+a.t::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c)}
+a.t:hover{transform:translateY(-2px)}a.t:active{transform:translateY(1px)}
+a.t:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+a.t b{font:800 21px/1.15 Archivo,sans-serif}
+a.t span{font-size:15px;color:var(--muted)}
+a.t i{margin-top:auto;font-style:normal;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+footer{margin-top:36px;font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){a.t{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Le hub de Seb</h1>
+<p class="muted">Toutes mes pages au même endroit.</p>
+
+<h2>Au quotidien</h2>
+<div class="grid">
+<a class="t" style="--c:#257de0" href="https://sebmgn.github.io/carnet-sport/"><b>Carnet d'effort</b><span>Mes exercices jour après jour : pompes, abdos, course, et le bilan de l'année.</span><i>sebmgn.github.io/carnet-sport</i></a>
+<a class="t" style="--c:#6a4ce2" href="https://sebmgn.github.io/ameliorer-vocabulaire/"><b>Carnet de mots</b><span>Pour enrichir mon vocabulaire.</span><i>sebmgn.github.io/ameliorer-vocabulaire</i></a>
+<a class="t" style="--c:#f2a600" href="https://sebmgn.github.io/Tracking-Whales/"><b>Analyse Whales Rentables</b><span>Suivi des positions.</span><i>sebmgn.github.io/Tracking-Whales</i></a>
+</div>
+
+<h2>Jeux</h2>
+<div class="grid">
+<a class="t" style="--c:#f47230" href="jeux/undercover/"><b>Undercover</b><span>Un mot, des amis, un ou deux infiltrés. Un seul téléphone qu'on se passe.</span><i>jeux/undercover</i></a>
+<a class="t" style="--c:#00b894" href="jeux/mot-cache/"><b>Mot Caché</b><span>Trouve le mot en six essais, de 4 à 8 lettres, parties illimitées.</span><i>jeux/mot-cache</i></a>
+<a class="t" style="--c:#ee7fac" href="jeux/globe/"><b>Globe Mystère</b><span>La Terre est coloriée, mais par quoi ? 425 cartes, 13 thèmes.</span><i>jeux/globe</i></a>
+<a class="t" style="--c:#008a17" href="https://sebmgn.github.io/arbres-de-chez-moi/"><b>Les arbres de chez moi</b><span>Reconnaître les arbres du coin : sentier, jeux, herbier, terrain.</span><i>sebmgn.github.io/arbres-de-chez-moi</i></a>
+</div>
+<footer>Chaque page enregistre ses données de son côté.</footer>
+</main>
+</body>
+</html>

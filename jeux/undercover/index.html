@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Undercover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux et complice, une soirée entre amis autour du feu
+   IDEA: un dossier d'agent secret qu'on se passe de main en main
+   PICTURE: une brochette de petits agents masqués, un seul au masque blanc
+   COLOUR and TYPE: prune profond, corail vif, menthe ; Lilita One + Nunito
+   LAYOUT: une colonne de 560px, gros boutons au pouce, un écran par étape */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5effa,#1d1125);--bg2:light-dark(#ece1f4,#2a1834);
+--card:light-dark(#ffffff,#2d1c38);--ink:light-dark(#2a1730,#f7effc);
+--muted:light-dark(#6f5a7a,#bba7c9);--line:light-dark(#e2d3ec,#45304f);
+--acc:#ff5d4f;--accd:#c9372c;--mint:#2fc79e;--sun:#ffc23d;--mask:#2a1730}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(120% 60% at 50% -10%,var(--bg2),var(--bg) 70%) fixed,var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+.app{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3,.disp{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,13vw,64px);letter-spacing:.5px}
+h2{font-size:clamp(30px,8vw,40px)}
+h3{font-size:22px}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:10px 18px;border-radius:18px;border:0;font:900 18px/1.2 Nunito,sans-serif;background:var(--acc);color:#fff;box-shadow:0 5px 0 var(--accd);width:100%;cursor:pointer;transition:transform .08s,box-shadow .08s;text-align:center}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accd)}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn.alt:active{box-shadow:0 2px 0 var(--line)}
+.btn.mint{background:var(--mint);box-shadow:0 5px 0 #1d8f70;color:#0f2a22}
+.btn.ghost{background:none;box-shadow:none;color:var(--muted);min-height:44px;font-weight:800;font-size:16px}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn:focus-visible,.ic:focus-visible,input:focus-visible,.tile:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ic{width:44px;height:44px;flex:none;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:900 22px/1 Nunito,sans-serif;display:grid;place-items:center;cursor:pointer}
+.ic:disabled{opacity:.35}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;white-space:nowrap}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px}
+input[type=text]{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px Nunito,sans-serif;padding:8px 14px}
+input::placeholder{color:var(--muted);opacity:.8}
+.hero{position:relative;margin:0 -8px}
+.hero svg{display:block;width:100%;height:auto}
+.title{text-align:center}
+.title h1{color:var(--ink)}
+.title h1 span{color:var(--acc)}
+.pl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.av{display:block;flex:none}
+.dead{filter:grayscale(1);opacity:.45}
+.step{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.step .n{font:400 28px 'Lilita One',Nunito,sans-serif;min-width:36px;text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:4px}
+.seg button{min-height:44px;border:0;border-radius:12px;background:none;color:var(--muted);font:800 16px Nunito,sans-serif;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc)}.dots i.done{background:var(--mint)}
+.flip{perspective:1400px;height:min(52vh,380px);cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.85,.25,1.15);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.front{background:repeating-linear-gradient(135deg,#ff5d4f 0 22px,#ff6d5f 22px 44px);color:#fff;box-shadow:0 8px 0 var(--accd)}
+.front .stamp{border:4px solid #fff;border-radius:12px;padding:6px 14px;font:400 24px 'Lilita One',Nunito,sans-serif;transform:rotate(-6deg);letter-spacing:1px}
+.back{transform:rotateY(180deg);background:var(--card);border:3px solid var(--line);box-shadow:0 8px 0 var(--line)}
+.word{font:400 clamp(40px,12vw,60px)/1.05 'Lilita One',Nunito,sans-serif;overflow-wrap:anywhere}
+.order{counter-reset:o;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.order li{display:grid;grid-template-columns:28px 44px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px 12px 8px 10px}
+.order li::before{counter-increment:o;content:counter(o);font:400 22px 'Lilita One',Nunito,sans-serif;color:var(--acc);text-align:center}
+.order .nm{font-weight:900;line-height:1.2}
+.order input{min-height:40px;margin-top:4px;padding:6px 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px 10px;border-radius:20px;border:3px solid var(--line);background:var(--card);color:var(--ink);font:800 15px/1.2 Nunito,sans-serif;cursor:pointer;transition:transform .15s}
+.tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.on{border-color:var(--acc);transform:scale(1.04);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent)}
+.big{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes pop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.role{display:inline-block;padding:4px 14px;border-radius:99px;font:400 20px 'Lilita One',Nunito,sans-serif;color:#fff}
+.r-civil{background:#5aa9ff}.r-under{background:var(--acc)}.r-white{background:#fff;color:#2a1730;border:2px solid #2a1730}
+.tag{font-size:12px;padding:2px 9px;font-family:Nunito,sans-serif;font-weight:900;border-radius:99px;vertical-align:2px}
+.res{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px solid var(--line)}
+.res:last-child{border:0}
+.pts{font:400 22px 'Lilita One',Nunito,sans-serif;white-space:nowrap}
+.pts.z{color:var(--muted)}
+.banner{border-radius:28px;padding:22px 18px;text-align:center;color:#fff}
+.b-civil{background:#3f8de8}.b-infil{background:var(--acc)}.b-white{background:#2a1730;border:3px solid #fff}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.words div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.words b{display:block;font:400 24px 'Lilita One',Nunito,sans-serif;overflow-wrap:anywhere}
+.rank{display:grid;grid-template-columns:30px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:2px solid var(--line)}
+.rank:last-child{border:0}
+.rank .pos{font:400 22px 'Lilita One',Nunito,sans-serif;color:var(--muted);text-align:center}
+.rank:nth-child(1) .pos{color:var(--sun)}
+details.g{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:0 14px}
+details.g summary{list-style:none;cursor:pointer;padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+details.g summary::-webkit-details-marker{display:none}
+details.g[open] summary{border-bottom:2px solid var(--line)}
+.gi{padding:12px 0 14px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.gi .rd{border-left:4px solid var(--line);padding-left:10px}
+.empty{text-align:center;padding:28px 12px}
+.foot{margin-top:auto;text-align:center;font-size:13px;color:var(--muted);padding-top:8px}
+.modal{position:fixed;inset:0;background:rgba(20,8,26,.6);display:grid;place-items:center;padding:20px;z-index:10;animation:fade .2s}
+.modal .card{max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+@keyframes fade{from{opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:800;padding:12px 18px;border-radius:14px;z-index:20;max-width:90vw;text-align:center}
+.aw{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;width:100%;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--muted);font:800 15px/1.25 Nunito,sans-serif;cursor:pointer;text-align:left}
+.aw b{white-space:nowrap}.aw.on{background:var(--mint);border-color:#1d8f70;color:#0f2a22}.aw.on span::before{content:'✓ '}
+.aw:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.rules li{margin-bottom:8px}
+.rules ol,.rules ul{padding-left:22px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}.pop{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="layer"></div>
+<script>
+{
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAIRS=[["Ronfler","Bâiller","v",1],["Éternuer","Tousser","v",1],["Chatouiller","Gratter","v",0],["Rougir","Transpirer","v",1],["Siffler","Chantonner","v",1],["Sursauter","Frissonner","v",0],["Loucher","Cligner des yeux","v",0],["Grignoter","Dévorer","v",1],["Bouder","Râler","v",1],["Trébucher","Glisser","v",0],["Chuchoter","Marmonner","v",1],["Pleurer","Renifler","v",1],["Rêvasser","Somnoler","v",1],["Avoir le hoquet","Roter","v",0],["Tricher","Bluffer","v",1],["Applaudir","Acclamer","v",1],["Jalousie","Envie","a",1],["Honte","Gêne","a",1],["Flemme","Ennui","a",1],["Mensonge","Secret","a",1],["Peur","Angoisse","a",1],["Chance","Hasard","a",1],["Courage","Audace","a",1],["Fierté","Orgueil","a",1],["Colère","Rancune","a",1],["Promesse","Serment","a",0],["Excuse","Prétexte","a",0],["Curiosité","Indiscrétion","a",0],["Regret","Remords","a",1],["Coup de foudre","Coup de cœur","a",1],["Nostalgie","Souvenir","a",1],["Stress","Trac","a",1],["Rêve","Cauchemar","a",1],["Raclette","Fondue","f",1],["Tartiflette","Gratin dauphinois","f",0],["Crêpe","Galette","f",1],["Croque-monsieur","Panini","f",0],["Lasagnes","Gratin de pâtes","f",1],["Mousse au chocolat","Fondant au chocolat","f",1],["Omelette","Œufs brouillés","f",1],["Purée","Velouté","f",1],["Brioche","Pain de mie","f",1],["Pot-au-feu","Bœuf bourguignon","f",0],["Chocolat chaud","Café au lait","f",1],["Popcorn","Chips","f",1],["Apéro","Goûter","f",1],["Sirop","Jus de fruits","f",0],["Camping","Bivouac","s",1],["Grasse matinée","Sieste","s",1],["Gueule de bois","Coup de fatigue","s",0],["Panne d'essence","Crevaison","s",0],["Coup de soleil","Brûlure","s",1],["Embouteillage","File d'attente","s",1],["Rater son train","Rater son réveil","s",0],["Déménagement","Grand ménage","s",1],["Entretien d'embauche","Oral d'examen","s",0],["Coupure de courant","Panne de wifi","s",0],["Nuit blanche","Insomnie","s",1],["Feu d'artifice","Orage","s",1],["Blind test","Karaoké","s",1],["Cache-cache","Chat perché","s",1],["Bataille d'oreillers","Bataille de boules de neige","s",0],["Pique-nique","Barbecue","s",1],["Coup de fil","Message vocal","s",0],["Tour Eiffel","Statue de la Liberté","l",1],["Big Ben","Tour de Pise","l",1],["Mont-Saint-Michel","Château de Versailles","l",1],["Pyramides d'Égypte","Muraille de Chine","l",1],["Salle d'attente","Ascenseur","l",0],["Vestiaire","Cabine d'essayage","l",0],["Grenier","Cave","l",1],["Fête foraine","Parc d'attractions","l",1],["Bibliothèque","Librairie","l",1],["Phare","Clocher","l",0],["Igloo","Cabane","l",1],["Station-service","Aire d'autoroute","l",0],["Laverie","Pressing","l",0],["Oreiller","Coussin","o",1],["Couette","Plaid","o",1],["Tire-bouchon","Décapsuleur","o",0],["Bouillotte","Radiateur","o",0],["Trousse","Cartable","o",0],["Tongs","Pantoufles","o",0],["Pansement","Plâtre","o",0],["Réveil","Minuteur","o",1],["Parapluie","Parasol","o",1],["Escalier","Échelle","o",1],["Balançoire","Toboggan","o",1],["Bougie","Lampe de poche","o",1],["Camping-car","Caravane","o",0],["Moustique","Guêpe","n",1],["Hérisson","Porc-épic","n",0],["Pigeon","Mouette","n",1],["Chouette","Chauve-souris","n",0],["Arc-en-ciel","Aurore boréale","n",1],["Brouillard","Fumée","n",1],["Flaque","Mare","n",0],["Avalanche","Éboulement","n",0],["Coucher de soleil","Feu de cheminée","n",1],["Pompier","Secouriste","m",1],["Serveur","Barman","m",1],["Magicien","Clown","m",1],["Arbitre","Juge","m",1],["Maître-nageur","Moniteur de ski","m",0],["Baby-sitter","Animateur","m",0],["Détective","Espion","m",1],["Facteur","Livreur","m",1],["Plage","Piscine","l",1],["Vacances","Week-end","s",1],["Mariage","Anniversaire","s",1],["Neige","Grêle","n",1],["Forêt","Jungle","n",1],["Cinéma","Théâtre","l",1],["Voyage","Excursion","s",1],["École","Collège","l",1],["Danser","Sauter","v",1],["Courir","Marcher","v",1],["Cadeau","Surprise","a",1],["Amitié","Amour","a",1]];
+const COLORS=['#ff6b5b','#2fc79e','#ffc23d','#5aa9ff','#b48cff','#ff7fc2','#ff9f43','#8bd450','#2ec4d6','#e05ad1','#e6d84a','#7f8cff'];
+const HATS=[
+ c=>`<path d="M19 28Q50 17 81 28L77 33Q50 25 23 33Z" fill="${c}"/><path d="M31 27Q32 6 50 6Q68 6 69 27Z" fill="${c}"/><path d="M31.4 21Q50 16 68.6 21L69 27Q50 21 31 27Z" fill="#ff5d4f"/>`,
+ c=>`<path d="M24 31Q24 8 50 8Q76 8 76 31Z" fill="${c}"/><rect x="22" y="25" width="56" height="10" rx="5" fill="${c}"/><rect x="22" y="25" width="56" height="10" rx="5" fill="#fff" opacity=".18"/><circle cx="50" cy="7" r="6.5" fill="#fff"/>`,
+ c=>`<path d="M24 31Q24 10 50 10Q76 10 76 31Z" fill="${c}"/><path d="M52 27Q76 23 92 31Q72 36 52 31Z" fill="${c}"/>`,
+ c=>`<path d="M50 19L32 8L35 29Z M50 19L68 8L65 29Z" fill="${c}"/><circle cx="50" cy="19" r="5.5" fill="${c}"/>`,
+ c=>`<rect x="22" y="23" width="56" height="9" rx="4.5" fill="${c}"/><path d="M76 27L90 20L88 35Z" fill="${c}"/>`,
+ c=>`<path d="M38 22Q35 4 53 7Q45 12 50 20Q57 6 67 13Q57 14 59 23Z" fill="${c}"/>`
+];
+function avIn(i,role){
+ const col=COLORS[i%COLORS.length],hat=HATS[(i+Math.floor(i/COLORS.length)*2)%HATS.length];
+ const mk=role==='white'?'#ffffff':role==='under'?'#ff5d4f':'#2a1730',st=role==='white'?' stroke="#2a1730" stroke-width="2.5"':'';
+ return `<ellipse cx="50" cy="95" rx="30" ry="5" fill="#000" opacity=".18"/><path d="M16 100C16 73 31 66 50 66C69 66 84 73 84 100Z" fill="${col}"/><path d="M16 100C16 73 31 66 50 66C69 66 84 73 84 100Z" fill="#000" opacity=".2"/><circle cx="50" cy="45" r="27" fill="${col}"/><circle cx="40" cy="33" r="8" fill="#fff" opacity=".28"/><path d="M22 43C22 34 36 33 50 38C64 33 78 34 78 43C78 54 64 56 56 50C52 48 48 48 44 50C36 56 22 54 22 43Z" fill="${mk}"${st}/><circle cx="38" cy="44" r="5" fill="${role==='white'?'#2a1730':'#fff'}"/><circle cx="62" cy="44" r="5" fill="${role==='white'?'#2a1730':'#fff'}"/><circle cx="39" cy="45" r="2.2" fill="${role==='white'?'#fff':'#2a1730'}"/><circle cx="63" cy="45" r="2.2" fill="${role==='white'?'#fff':'#2a1730'}"/><path d="M42 59Q50 65 58 59" fill="none" stroke="#2a1730" stroke-width="3.2" stroke-linecap="round"/>${hat('#2a1730')}`;
+}
+const av=(i,sz,role,dead)=>`<svg class="av${dead?' dead':''}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">${avIn(i,role)}</svg>`;
+function hero(){
+ const P=[[6,64,.78,0],[70,46,.9,1],[146,58,1.08,2],[238,58,1.08,3],[322,46,.9,4],[392,64,.78,5]];
+ const g=P.map(([x,y,s,i])=>`<g transform="translate(${x} ${y}) scale(${s})">${avIn(i,i===3?'white':'')}</g>`).join('');
+ return `<svg viewBox="0 0 476 190" role="img" aria-label="Six petits agents masqués, l'un d'eux porte un masque blanc"><ellipse cx="238" cy="172" rx="236" ry="16" fill="var(--bg2)"/><g fill="var(--sun)" opacity=".85"><circle cx="40" cy="30" r="3"/><circle cx="120" cy="12" r="2"/><circle cx="440" cy="22" r="3"/><circle cx="360" cy="10" r="2"/><circle cx="230" cy="16" r="2.4"/></g>${g}<g transform="translate(330 4)"><path d="M0 22Q0 0 26 0Q52 0 52 22Q52 44 26 44L14 54L16 42Q0 38 0 22Z" fill="var(--card)" stroke="var(--line)" stroke-width="3"/><text x="26" y="34" text-anchor="middle" font-family="Lilita One" font-size="30" fill="var(--acc)">?</text></g></svg>`;
+}
+const KEY='undercover.v1';
+let S={players:['Joueur 1','Joueur 2','Joueur 3','Joueur 4','Joueur 5','Joueur 6'],u:1,w:1,mode:'rand',custom:['',''],games:[],used:[],cur:null,upd:0,cleared:0,sid:'s0'};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')Object.assign(S,j)}catch(e){}
+let view='home',ui={},modalOk=null,cloud='local';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const app=document.getElementById('app'),layer=document.getElementById('layer');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const same=(a,b)=>{a=norm(a);b=norm(b);return !!a&&(a===b||a.replace(/[sx]$/,'')===b.replace(/[sx]$/,''))};
+const civOf=(n,u,w)=>n-u-w;
+const okCfg=(n,u,w)=>u>=0&&w>=0&&u+w>=1&&civOf(n,u,w)>=2&&civOf(n,u,w)>=u+w;
+const RN={civil:'Civil',under:'Undercover',white:'Mr White'};
+function pickPair(W){
+ const k=p=>p[0]+'|'+p[1];const base=W>0?PAIRS.filter(p=>p[3]):PAIRS;let pool=base.filter(p=>!S.used.includes(k(p)));
+ if(!pool.length){S.used=S.used.filter(u=>!base.some(p=>k(p)===u));pool=base.slice()}
+ const lc=S.lastCats||[];let v=pool.filter(p=>!lc.includes(p[2]));if(!v.length)v=pool.filter(p=>p[2]!==lc[lc.length-1]);if(!v.length)v=pool;
+ const p=v[Math.floor(Math.random()*v.length)];S.used.push(k(p));S.lastCats=lc.concat(p[2]).slice(-3);return [p[0],p[1]];
+}
+function newGame(){
+ const names=S.players.map((n,i)=>String(n).trim()||('Joueur '+(i+1)));
+ let U=S.u,W=S.w;if(S.rnd){const o=[[1,0],[0,1],[1,1]].filter(c=>okCfg(names.length,c[0],c[1]));const c=o[Math.floor(Math.random()*o.length)];U=c[0];W=c[1]}
+ let pair=S.mode==='custom'&&S.custom[0].trim()&&S.custom[1].trim()?[S.custom[0].trim(),S.custom[1].trim()]:pickPair(W);
+ if(S.mode!=='custom'&&Math.random()<.5)pair=[pair[1],pair[0]];
+ const roles=shuffle([...Array(U).fill('under'),...Array(W).fill('white'),...Array(names.length-U-W).fill('civil')]);
+ S.cur={sid:S.sid,id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),words:{civil:pair[0],under:pair[1]},players:names.map((n,i)=>({name:n,role:roles[i],alive:true,c:i})),step:'reveal',ri:0,rounds:[]};
+ ui={};view='game';touch();save();render();
+}
+function startRound(){
+ const g=S.cur,alive=g.players.map((p,i)=>i).filter(i=>g.players[i].alive);
+ let can=alive.filter(i=>g.players[i].role!=='white');if(!can.length)can=alive;
+ const s=can[Math.floor(Math.random()*can.length)],k=alive.indexOf(s);
+ g.rounds.push({order:alive.slice(k).concat(alive.slice(0,k)),clues:{},out:null});
+ g.step='round';ui={};
+}
+const fp=n=>String(n||0).replace('.',',');
+function isOver(g){const r=g.rounds[g.rounds.length-1],al=g.players.filter(p=>p.alive),C=al.filter(p=>p.role==='civil').length;return !!(r&&r.wok)||al.length===C||C<=1}
+function awards(g,i){
+ const p=g.players[i],a=[];
+ if(p.role==='civil')g.rounds.forEach(r=>{if(r.out==null||r.out===i||!r.order.includes(i))return;const o=g.players[r.out],d=(r.voters||[]).includes(i);
+  if(o.role==='under')a.push({k:'f'+r.out,l:'A voté contre '+o.name+' (Undercover)',v:1,d});
+  if(o.role==='white')a.push({k:'f'+r.out,l:'A voté contre '+o.name+' (Mr White)',v:.5,d})});
+ const own=g.rounds.find(r=>r.out===i);
+ if(p.role==='under')a.push({k:'win',l:'A gagné',v:2,d:p.alive||!!(own&&own.wok)});
+ if(p.role==='white'){a.push({k:'word',l:'A trouvé le mot',v:2,d:!!(own&&own.wok)});a.push({k:'alive',l:'Vivant à la fin',v:1,d:p.alive})}
+ return a;
+}
+const ptsOf=(g,i)=>awards(g,i).reduce((t,a)=>t+((g.players[i].aw||{})[a.k]?a.v:0),0);
+function toScore(){const g=S.cur;g.players.forEach((p,i)=>{p.aw={};awards(g,i).forEach(a=>p.aw[a.k]=a.d)});g.step='score';ui={};save();render();scrollTo(0,0)}
+function finish(){
+ const g=S.cur;g.end=Date.now();
+ g.players.forEach((p,i)=>{p.pts=ptsOf(g,i)});
+ g.winner=g.players.some(p=>p.role==='under'&&p.aw.win)?'infil':g.players.some(p=>p.role==='white'&&p.aw.word)?'white':'civil';
+ g.step='end';const rec=JSON.parse(JSON.stringify(g));delete rec.step;delete rec.ri;
+ S.games=S.games.filter(x=>x.id!==rec.id);S.games.unshift(rec);save();pushGame(rec);render();scrollTo(0,0);
+}
+function board(sid){
+ const m={};
+ S.games.filter(g=>!sid||(g.sid||'s0')===sid).forEach(g=>g.players.forEach(p=>{const k=norm(p.name)||p.name;const e=m[k]||(m[k]={name:p.name,pts:0,w:0,n:0,c:p.c});e.pts+=p.pts||0;e.n++;if(p.pts>0)e.w++}));
+ return Object.values(m).sort((a,b)=>b.pts-a.pts||b.w-a.w||a.n-b.n);
+}
+const WIN={civil:'Les civils gagnent',infil:'Les infiltrés gagnent',white:'Mr White rafle tout'};
+const fmtD=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' à '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+function foot(){const n=S.games.length;return `<p class="foot">${n?n+' partie'+(n>1?'s':'')+' dans l\'historique · ':''}${cloud==='cloud'?'Historique sauvegardé sur ton compte':'Historique sauvegardé sur cet appareil'}</p>`}
+function vHome(){
+ const g=S.cur;
+ return `<div class="title" style="margin-top:12px"><h1>Under<span>cover</span></h1><p class="muted" style="margin-top:8px">Un mot, des amis, un ou deux infiltrés. Un seul téléphone qu'on se passe.</p></div>
+ <div class="hero">${hero()}</div>
+ <div class="stack">
+ ${g?`<button class="btn mint" data-a="resume">${g.step==='end'?'Voir le résultat':'Reprendre la partie · tour '+Math.max(1,g.rounds.length)}</button>`:''}
+ ${board(S.sid).length?`<button class="btn" data-a="again">Nouvelle partie, mêmes joueurs</button><button class="btn alt" data-a="fresh">Nouvelle partie, nouveaux joueurs</button>`:`<button class="btn" data-a="setup">Nouvelle partie</button>`}
+ <div class="row"><button class="btn alt" data-a="hist">Historique</button><button class="btn alt" data-a="rules">Règles</button></div><a class="btn ghost" href="../" style="text-decoration:none">Tous les jeux</a>
+ </div>${top3()}${foot()}`;
+}
+const rows=b=>`<section class="card">${b.map((e,i)=>`<div class="rank"><span class="pos">${i+1}</span>${av(e.c,40)}<div><b>${esc(e.name)}</b><p class="muted small">${e.n} partie${e.n>1?'s':''}</p></div><span class="pts">${fp(e.pts)} pt${e.pts>=2?'s':''}</span></div>`).join('')}</section>`;
+function top3(){const b=board(S.sid).slice(0,3);if(!b.length)return '';return `<section class="card" data-a="hist" style="cursor:pointer"><p class="muted small" style="margin-bottom:4px">En tête de la série en cours</p>${b.map((e,i)=>`<div class="rank"><span class="pos">${i+1}</span>${av(e.c,36)}<b>${esc(e.name)}</b><span class="pts">${fp(e.pts)} pt${e.pts>=2?'s':''}</span></div>`).join('')}</section>`}
+function vSetup(){
+ const n=S.players.length,civ=civOf(n,S.u,S.w);
+ return `<div class="bar"><button class="btn ghost" style="width:auto" data-a="home">‹ Accueil</button><span class="chip">${n} joueurs</span></div>
+ <h2>Nouvelle partie</h2>
+ <section class="card stack"><h3>Joueurs</h3>
+ ${S.players.map((p,i)=>`<div class="pl">${av(i,44)}<input type="text" maxlength="18" data-f="name" data-v="${i}" value="${esc(p)}" placeholder="Joueur ${i+1}" aria-label="Nom du joueur ${i+1}"><button class="ic" data-a="del" data-v="${i}" aria-label="Retirer" ${n<=3?'disabled':''}>×</button></div>`).join('')}
+ ${n<12?`<button class="btn alt" data-a="add" style="min-height:50px">+ Ajouter un joueur</button>`:''}
+ </section>
+ <section class="card stack"><h3>Rôles</h3>
+ <div class="seg"><button class="${S.rnd?'':'on'}" data-a="rnd" data-v="0">Je choisis</button><button class="${S.rnd?'on':''}" data-a="rnd" data-v="1">Aléatoire</button></div>
+ ${S.rnd?`<p class="muted small">L'appli tire au sort à chaque partie : un Undercover seul, un Mr White seul, ou les deux. Personne ne le sait avant la fin.</p>`:`
+ <div class="step"><div><b>Undercover</b><p class="muted small">A un mot proche, sans le savoir</p></div><div class="row"><button class="ic" data-a="u-" aria-label="Moins d'Undercover">−</button><span class="n">${S.u}</span><button class="ic" data-a="u+" aria-label="Plus d'Undercover">+</button></div></div>
+ <div class="step"><div><b>Mr White</b><p class="muted small">N'a aucun mot et doit bluffer</p></div><div class="row"><button class="ic" data-a="w-" aria-label="Moins de Mr White">−</button><span class="n">${S.w}</span><button class="ic" data-a="w+" aria-label="Plus de Mr White">+</button></div></div>
+ <p class="muted small">${civ} civils partagent le même mot.</p>`}
+ </section>
+ <section class="card stack"><h3>Mots</h3>
+ <div class="seg"><button class="${S.mode!=='custom'?'on':''}" data-a="mode" data-v="rand">Au hasard</button><button class="${S.mode==='custom'?'on':''}" data-a="mode" data-v="custom">Je les choisis</button></div>
+ ${S.mode==='custom'?`<input type="text" maxlength="30" data-f="cw" data-v="0" value="${esc(S.custom[0])}" placeholder="Mot des civils (ex. Camping)"><input type="text" maxlength="30" data-f="cw" data-v="1" value="${esc(S.custom[1])}" placeholder="Mot de l'Undercover (ex. Bivouac)"><p class="muted small">Celui qui tape les mots les connaît : idéal pour un maître du jeu.</p>`:`<p class="muted small">${(S.rnd||S.w>0)?'Des couples plus larges et plus simples sont choisis quand il y a un Mr White.':PAIRS.length+' couples en réserve.'} Jamais deux fois le même.</p>`}
+ </section>
+ <button class="btn" data-a="start">Distribuer les rôles</button>`;
+}
+function card(p,flip){
+ const w=p.role==='white'?`<span class="role r-white">Mr White</span><p class="muted">Tu n'as pas de mot.<br>Écoute les autres et bluffe.</p>`:`<p class="muted">Ton mot secret</p><div class="word">${esc(S.cur.words[p.role==='under'?'under':'civil'])}</div><p class="muted small">Ne le montre à personne.</p>`;
+ return `<div class="flip${flip?' on':''}" data-a="flip" role="button" tabindex="0" aria-label="Retourner la carte"><div class="in"><div class="face front"><span class="stamp">Top secret</span><p style="font-weight:900;font-size:20px">Touche pour voir ton mot</p></div><div class="face back">${flip?w:''}</div></div></div>`;
+}
+function gBar(t){return `<div class="bar"><button class="btn ghost" style="width:auto" data-a="home">‹ Pause</button><span class="chip">${t}</span></div>`}
+function vReveal(){
+ const g=S.cur,p=g.players[g.ri],n=g.players.length;
+ return `${gBar('Distribution')}<div class="dots">${g.players.map((x,i)=>`<i class="${i<g.ri?'done':i===g.ri?'on':''}"></i>`).join('')}</div>
+ <div class="big">${av(p.c,84)}<p class="muted">Passe le téléphone à</p><h2>${esc(p.name)}</h2></div>
+ ${card(p,ui.flip)}
+ <button class="btn" data-a="next" ${ui.flip?'':'disabled'}>${g.ri<n-1?'C\'est retenu, au suivant':'C\'est retenu, on commence'}</button>`;
+}
+function vRound(){
+ const g=S.cur,r=g.rounds[g.rounds.length-1],out=g.players.filter(p=>!p.alive);
+ if(ui.peek!=null&&ui.peek!=='pick'){const p=g.players[ui.peek];return `${gBar('Revoir son mot')}<div class="big">${av(p.c,72)}<h2>${esc(p.name)}</h2></div>${card(p,ui.flip)}<button class="btn alt" data-a="peekx">Cacher et revenir</button>`}
+ if(ui.peek==='pick')return `${gBar('Revoir son mot')}<h2>Qui es-tu ?</h2><p class="muted">Les autres détournent les yeux.</p><div class="grid">${g.players.map((p,i)=>p.alive?`<button class="tile" data-a="peek" data-v="${i}">${av(p.c,60)}<span>${esc(p.name)}</span></button>`:'').join('')}</div><button class="btn ghost" data-a="peekx">Annuler</button>`;
+ return `${gBar('Tour '+g.rounds.length)}<div><h2>Tour ${g.rounds.length}</h2><p class="muted" style="margin-top:6px">Chacun dit à voix haute un mot proche du sien, dans cet ordre. Ensuite, votez ou refaites un tour.</p></div>
+ <ol class="order">${r.order.map(i=>{const p=g.players[i];return `<li>${av(p.c,44)}<div class="nm">${esc(p.name)}</div></li>`}).join('')}</ol>
+ ${out.length?`<div class="card"><p class="muted small" style="margin-bottom:8px">Éliminés</p><div class="row" style="flex-wrap:wrap">${out.map(p=>`<span class="chip">${av(p.c,24,p.role,1)} ${esc(p.name)} <span class="tag r-${p.role}">${RN[p.role]}</span></span>`).join('')}</div></div>`:''}
+ <button class="btn" data-a="tovote">Passer au vote</button><button class="btn alt" data-a="more">Encore un tour</button><div class="row"><button class="btn ghost" data-a="peekpick">Revoir mon mot</button><button class="btn ghost" data-a="endask">Terminer la partie</button></div>`;
+}
+function vVote(){
+ const g=S.cur,sel=ui.sel;
+ return `${gBar('Vote · tour '+g.rounds.length)}<div><h2>Qui est l'infiltré ?</h2><p class="muted" style="margin-top:6px">Débattez, votez à main levée, puis touchez le joueur éliminé.</p></div>
+ <div class="grid">${g.players.map((p,i)=>p.alive?`<button class="tile${sel===i?' on':''}" data-a="sel" data-v="${i}">${av(p.c,64)}<span>${esc(p.name)}</span></button>`:'').join('')}</div>
+ <button class="btn" data-a="elim" ${sel==null?'disabled':''}>${sel==null?'Choisis un joueur':'Éliminer '+esc(g.players[sel].name)}</button><button class="btn ghost" data-a="back">Retour aux indices</button>`;
+}
+function vElim(){
+ const g=S.cur,r=g.rounds[g.rounds.length-1],p=g.players[r.out],inf=p.role!=='civil';
+ const txt={civil:'Raté ! C\'était un innocent avec le bon mot.',under:'Démasqué ! Dernière chance : s\'il devine le mot des civils, il gagne quand même.',white:'Démasqué ! Dernière chance : s\'il devine le mot des civils, il marque 2 points.'}[p.role];
+ let wh='',vt='';
+ if(inf){
+  if(r.wguess==null)wh=`<div class="card stack"><label for="gs"><b>${esc(p.name)}, quel est le mot des civils ?</b></label><input id="gs" type="text" maxlength="30" data-f="guess" value="${esc(ui.guess||'')}" placeholder="Ta proposition"><button class="btn" data-a="guess">Valider</button></div>`;
+  else wh=`<div class="card stack" style="text-align:center"><p class="muted">Proposition : <b>${esc(r.wguess)}</b> · Mot des civils : <b>${esc(g.words.civil)}</b></p><h3 style="color:${r.wok?'var(--mint)':'var(--acc)'}">${r.wok?'Trouvé !':'Raté'}</h3><button class="btn ghost" data-a="wfix">${r.wok?'Finalement non, compter comme raté':'C\'est un synonyme, on l\'accepte'}</button></div>`;
+ }
+ const done=!inf||r.wguess!=null,vs=r.voters||[];
+ if(inf&&done)vt=`<div class="card stack"><b>Qui avait voté contre ${esc(p.name)} ?</b><p class="muted small">Touchez tous ceux qui l'avaient désigné : ça sert au comptage des points.</p><div class="grid">${r.order.filter(i=>i!==r.out).map(i=>{const q=g.players[i];return `<button class="tile${vs.includes(i)?' on':''}" data-a="voter" data-v="${i}" aria-pressed="${vs.includes(i)}">${av(q.c,48)}<span>${esc(q.name)}</span></button>`}).join('')}</div></div>`;
+ const btn=!done?'':isOver(g)?`<button class="btn" data-a="score">Terminer et compter les points</button><button class="btn ghost" data-a="cont">Continuer quand même</button>`:`<button class="btn" data-a="cont">Tour suivant</button><button class="btn alt" data-a="score">Terminer la partie</button>`;
+ return `${gBar('Tour '+g.rounds.length)}<div class="big${ui.np?'':' pop'}" style="margin-top:10px">${av(p.c,130,p.role)}<h2>${esc(p.name)}</h2><p>était</p><span class="role r-${p.role}" style="font-size:28px;padding:6px 20px">${RN[p.role]}</span><p class="muted" style="max-width:34ch">${txt}</p></div>
+ ${wh}${vt}${btn}`;
+}
+function vScore(){
+ const g=S.cur;
+ return `${gBar('Fin de partie')}<div><h2>Comptage des points</h2><p class="muted" style="margin-top:6px">L'appli a déjà coché ce qu'elle sait. Touchez un bouton pour corriger, puis validez.</p></div>
+ <div class="words"><div><span class="muted small">Mot des civils</span><b>${esc(g.words.civil)}</b></div><div><span class="muted small">Mot de l'Undercover</span><b>${esc(g.words.under)}</b></div></div>
+ ${g.players.map((p,i)=>{const a=awards(g,i),t=ptsOf(g,i);return `<section class="card stack"><div class="res" style="border:0;padding:0">${av(p.c,40,p.role,!p.alive)}<div><b>${esc(p.name)}</b> <span class="tag r-${p.role}">${RN[p.role]}</span></div><span class="pts${t?'':' z'}">+${fp(t)}</span></div>${a.length?a.map(x=>`<button class="aw${p.aw[x.k]?' on':''}" data-a="aw" data-v="${x.k}" data-p="${i}" aria-pressed="${!!p.aw[x.k]}"><span>${esc(x.l)}</span><b>+${fp(x.v)}</b></button>`).join(''):`<p class="muted small">Aucun infiltré éliminé pendant qu'il était en jeu.</p>`}</section>`}).join('')}
+ <button class="btn" data-a="valid">Valider et enregistrer</button><button class="btn ghost" data-a="unscore">Revenir à la partie</button>`;
+}
+function vEnd(){
+ const g=S.cur;
+ return `<div class="banner b-${g.winner} pop"><p style="font-weight:800;opacity:.9">Partie terminée en ${g.rounds.length} tour${g.rounds.length>1?'s':''}</p><h2 style="margin-top:6px">${WIN[g.winner]}</h2></div>
+ <div class="words"><div><span class="muted small">Mot des civils</span><b>${esc(g.words.civil)}</b></div><div><span class="muted small">Mot de l'Undercover</span><b>${esc(g.words.under)}</b></div></div>
+ <section class="card">${g.players.map(p=>`<div class="res">${av(p.c,40,p.role,!p.alive)}<div><b>${esc(p.name)}</b> <span class="tag r-${p.role}">${RN[p.role]}</span></div><span class="pts${p.pts?'':' z'}">+${fp(p.pts)}</span></div>`).join('')}</section>
+ <div><h3>Scores de la série</h3><p class="muted small">Les points s'additionnent tant que vous gardez les mêmes joueurs.</p></div>${rows(board(S.sid))}
+ <button class="btn" data-a="again">Nouvelle partie, mêmes joueurs</button><button class="btn alt" data-a="fresh">Nouvelle partie, nouveaux joueurs</button><p class="muted small" style="text-align:center">Avec de nouveaux joueurs, les scores repartent de zéro. L'historique est conservé.</p><div class="row"><button class="btn ghost" data-a="setupx">Réglages</button><button class="btn ghost" data-a="histx">Historique</button></div>`;
+}
+function vHist(){
+ const t=ui.tab||'rank',b=board(S.sid);
+ const all=board(),multi=S.games.some(g=>(g.sid||'s0')!==S.sid);
+ const rank=(b.length?`<h3>Série en cours</h3>${rows(b)}`:`<div class="card empty"><p class="muted">Pas encore de partie dans la série en cours.</p></div>`)+(multi?`<h3>Depuis le début</h3>${rows(all)}`:'')+`<p class="muted small">Barème : civil qui a voté contre un Undercover 1 pt, contre Mr White 0,5 pt. Undercover qui gagne 2 pts. Mr White qui trouve le mot 2 pts, vivant à la fin 1 pt.</p>`;
+ const games=S.games.map(g=>`<details class="g"><summary><b>${esc(g.words.civil)} / ${esc(g.words.under)}</b><span class="tag r-${g.winner==='civil'?'civil':g.winner==='white'?'white':'under'}">${g.winner==='civil'?'Civils':g.winner==='white'?'Mr White':'Infiltrés'}</span><span class="muted small">${fmtD(g.ts)} · ${g.players.length} joueurs</span></summary><div class="gi">
+ <div class="row" style="flex-wrap:wrap;gap:6px">${g.players.map(p=>`<span class="chip">${esc(p.name)} <span class="tag r-${p.role}">${RN[p.role]}</span>${p.pts?' +'+fp(p.pts):''}</span>`).join('')}</div>
+ ${g.rounds.map((r,k)=>{const cl=r.order.filter(i=>r.clues[i]).map(i=>esc(g.players[i].name)+' : '+esc(r.clues[i])).join(' · ');const o=g.players[r.out];return `<div class="rd"><b>Tour ${k+1}</b>${cl?`<p class="muted">${cl}</p>`:''}${o?`<p>Éliminé : ${esc(o.name)} (${RN[o.role]})${r.wguess!=null?', propose « '+esc(r.wguess)+' » '+(r.wok?'et trouve':'et rate'):''}</p>`:'<p class="muted">Pas de vote, encore un tour</p>'}</div>`}).join('')}
+ <button class="btn ghost" data-a="delg" data-v="${esc(g.id)}">Supprimer cette partie</button></div></details>`).join('');
+ return `<div class="bar"><button class="btn ghost" style="width:auto" data-a="home">‹ Accueil</button><span class="chip">${S.games.length} partie${S.games.length>1?'s':''}</span></div><h2>Historique</h2>
+ <div class="seg"><button class="${t==='rank'?'on':''}" data-a="tab" data-v="rank">Classement</button><button class="${t==='games'?'on':''}" data-a="tab" data-v="games">Parties</button></div>
+ ${!S.games.length?`<div class="card empty"><h3>Rien pour l'instant</h3><p class="muted" style="margin-top:6px">Chaque partie terminée s'ajoute ici avec les mots, les rôles, les indices et les points.</p></div>`:t==='rank'?rank:`<div class="stack">${games}</div>`}
+ ${S.games.length?`<div class="row"><button class="btn alt" data-a="copy">Copier</button><button class="btn alt" data-a="clear">Tout effacer</button></div>`:''}${foot()}`;
+}
+function vRules(){
+ return `<div class="bar"><button class="btn ghost" style="width:auto" data-a="home">‹ Accueil</button></div><h2>Les règles</h2>
+ <section class="card rules"><h3>Le principe</h3><p style="margin-top:6px">Les civils ont tous le même mot. L'Undercover a un mot proche, sans savoir qu'il est l'intrus. Mr White n'a aucun mot. Exemple : les civils ont <b>Camping</b>, l'Undercover a <b>Bivouac</b>.</p></section>
+ <section class="card rules"><h3>Déroulé</h3><ol><li>On se passe le téléphone : chacun découvre son mot en secret.</li><li>À chaque tour, chacun dit un seul mot pour décrire le sien, dans l'ordre affiché. Mr White ne commence jamais.</li><li>On vote tout de suite, ou on fait « Encore un tour » pour un nouveau tour d'indices.</li><li>On indique dans l'appli qui a été voté : son rôle est révélé.</li><li>Un Undercover ou un Mr White éliminé tente de deviner le mot des civils.</li></ol></section>
+ <section class="card rules"><h3>Fin et points</h3><p style="margin-top:6px">La partie se termine quand vous touchez « Terminer la partie ». L'appli propose alors les points, que vous pouvez corriger.</p><ul><li>Civil qui a voté contre un Undercover éliminé : 1 pt.</li><li>Civil qui a voté contre Mr White éliminé : 0,5 pt.</li><li>Undercover qui gagne (encore en jeu à la fin, ou mot deviné) : 2 pts.</li><li>Mr White qui trouve le mot : 2 pts. Encore en jeu à la fin : 1 pt.</li></ul></section>
+ <section class="card rules"><h3>Pour 6 joueurs</h3><p style="margin-top:6px">1 Undercover et 1 Mr White, c'est l'équilibre classique. Avec « Aléatoire », l'appli tire au sort un Undercover, un Mr White, ou les deux, sans le dire. Pour corser : 2 Undercover et 1 Mr White. L'appli vérifie qu'il reste toujours au moins autant de civils que d'infiltrés.</p></section>`;
+}
+function render(){
+ let h;
+ if(view==='game'&&S.cur){const s=S.cur.step;h=s==='reveal'?vReveal():s==='round'?vRound():s==='vote'?vVote():s==='elim'?vElim():s==='score'?vScore():vEnd()}
+ else if(view==='setup')h=vSetup();else if(view==='hist')h=vHist();else if(view==='rules')h=vRules();else{view='home';h=vHome()}
+ app.innerHTML=h;
+ layer.innerHTML=ui.modal?`<div class="modal" data-a="mx"><div class="card" data-stop="1"><h3>${esc(ui.modal.t)}</h3><p class="muted">${esc(ui.modal.p)}</p><button class="btn" data-a="mok">${esc(ui.modal.ok)}</button><button class="btn alt" data-a="mx">Annuler</button></div></div>`:'';
+}
+function ask(t,p,ok,fn){ui.modal={t,p,ok};modalOk=fn;render()}
+let tt;function toast(t){clearTimeout(tt);let e=document.querySelector('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e)}e.textContent=t;tt=setTimeout(()=>e.remove(),2200)}
+function go(v){view=v;ui={};render();scrollTo(0,0)}
+function histText(){return S.games.map(g=>`${fmtD(g.ts)} · ${g.words.civil} / ${g.words.under} · ${WIN[g.winner]}\n`+g.players.map(p=>`  ${p.name} (${RN[p.role]}) +${fp(p.pts)}`).join('\n')).join('\n\n')}
+const A={
+ home:()=>go('home'),setup:()=>{if(S.cur&&S.cur.step!=='end')ask('Abandonner la partie en cours ?','Elle ne sera pas ajoutée à l\'historique.','Oui, nouvelle partie',()=>{S.cur=null;save();go('setup')});else{S.cur=null;save();go('setup')}},
+ hist:()=>go('hist'),rules:()=>go('rules'),resume:()=>{view='game';ui={};render()},
+ add:()=>{if(S.players.length<12){S.players.push('');if(!okCfg(S.players.length,S.u,S.w))S.u=1;touch();render();const ins=app.querySelectorAll('[data-f=name]');ins[ins.length-1].focus()}},
+ del:v=>{if(S.players.length>3){S.players.splice(+v,1);while(!okCfg(S.players.length,S.u,S.w)&&(S.u+S.w)>1){if(S.w>0&&S.u>=1)S.w--;else S.u--}touch();render()}},
+ 'u+':()=>{if(okCfg(S.players.length,S.u+1,S.w)){S.u++;touch();render()}else toast('Pas assez de civils pour un Undercover de plus')},
+ 'u-':()=>{if(S.u>0&&okCfg(S.players.length,S.u-1,S.w)){S.u--;touch();render()}else toast('Il faut au moins un infiltré')},
+ 'w+':()=>{if(okCfg(S.players.length,S.u,S.w+1)){S.w++;touch();render()}else toast('Pas assez de civils pour un Mr White de plus')},
+ 'w-':()=>{if(S.w>0&&okCfg(S.players.length,S.u,S.w-1)){S.w--;touch();render()}else toast(S.w?'Il faut au moins un infiltré':'Déjà à zéro')},
+ mode:v=>{S.mode=v;touch();render()},rnd:v=>{S.rnd=v==='1';touch();render()},
+ start:()=>{if(S.mode==='custom'&&!(S.custom[0].trim()&&S.custom[1].trim()))return toast('Remplis les deux mots');const ns=S.players.map(n=>norm(n)).filter(Boolean);if(new Set(ns).size<ns.length)return toast('Deux joueurs ont le même nom');if(!S.rnd&&!okCfg(S.players.length,S.u,S.w))return toast('Répartition des rôles impossible');newGame();scrollTo(0,0)},
+ flip:()=>{if(!ui.flip){ui.flip=true;render()}},
+ next:()=>{const g=S.cur;if(!ui.flip)return;ui.flip=false;g.ri++;if(g.ri>=g.players.length)startRound();save();render();scrollTo(0,0)},
+ peekpick:()=>{ui.peek='pick';render();scrollTo(0,0)},peek:v=>{ui.peek=+v;ui.flip=false;render();scrollTo(0,0)},peekx:()=>{ui.peek=null;ui.flip=false;render()},
+ more:()=>{startRound();save();render();scrollTo(0,0);toast('Tour '+S.cur.rounds.length+', nouvel ordre de parole')},
+ tovote:()=>{S.cur.step='vote';ui={};save();render();scrollTo(0,0)},back:()=>{S.cur.step='round';ui={};save();render()},
+ sel:v=>{ui.sel=+v;render()},
+ elim:()=>{const i=ui.sel;if(i==null)return;const g=S.cur;ask('Éliminer '+g.players[i].name+' ?','Son rôle sera révélé à tous.','Éliminer',()=>{g.rounds[g.rounds.length-1].out=i;g.players[i].alive=false;g.step='elim';ui={};save();render();scrollTo(0,0)})},
+ guess:()=>{const g=S.cur,r=g.rounds[g.rounds.length-1],v=(ui.guess||'').trim();if(!v)return toast('Écris une proposition');r.wguess=v;r.wok=same(v,g.words.civil);ui.np=1;save();render()},
+ wfix:()=>{const r=S.cur.rounds[S.cur.rounds.length-1];r.wok=!r.wok;ui.np=1;save();render()},
+ cont:()=>{if(S.cur.players.filter(p=>p.alive).length<2)return toScore();startRound();save();render();scrollTo(0,0)},
+ score:()=>toScore(),endask:()=>ask('Terminer la partie ?','On passe au comptage des points.','Terminer',()=>toScore()),
+ voter:v=>{const r=S.cur.rounds[S.cur.rounds.length-1],i=+v;r.voters=r.voters||[];const k=r.voters.indexOf(i);if(k<0)r.voters.push(i);else r.voters.splice(k,1);ui.np=1;save();render()},
+ aw:(v,b)=>{const q=S.cur.players[+b.dataset.p];q.aw[v]=!q.aw[v];save();render()},
+ valid:()=>finish(),unscore:()=>{const g=S.cur,r=g.rounds[g.rounds.length-1];g.step=r&&r.out!=null?'elim':'round';ui={np:1};save();render();scrollTo(0,0)},
+ again:()=>{const f=()=>{if(S.cur&&S.cur.step==='end')S.players=S.cur.players.map(p=>p.name);S.cur=null;newGame();scrollTo(0,0)};if(S.cur&&S.cur.step!=='end')ask('Abandonner la partie en cours ?','Elle ne sera pas ajoutée à l\'historique.','Oui, nouvelle partie',f);else f()},
+ fresh:()=>{const f=()=>{S.sid='s'+Date.now().toString(36);S.players=S.players.map(()=>'');S.cur=null;touch();go('setup')};if(S.cur&&S.cur.step!=='end')ask('Abandonner la partie en cours ?','Elle ne sera pas ajoutée à l\'historique.','Oui, nouveaux joueurs',f);else f()},
+ setupx:()=>{S.cur=null;save();go('setup')},histx:()=>{S.cur=null;save();go('hist')},
+ tab:v=>{ui.tab=v;render()},
+ copy:()=>{const t=histText();try{navigator.clipboard.writeText(t).then(()=>toast('Historique copié'),()=>toast('Copie refusée par le navigateur'))}catch(e){toast('Copie indisponible ici')}},
+ clear:()=>ask('Effacer tout l\'historique ?','Les parties et le classement seront supprimés, sur tous tes appareils.','Tout effacer',()=>{const ids=S.games.map(g=>g.id);S.games=[];S.cleared=Date.now();touch();save();dropGames(ids);ui.modal=null;render();toast('Historique effacé')}),
+ delg:v=>ask('Supprimer cette partie ?','Ses points seront retirés du classement.','Supprimer',()=>{S.games=S.games.filter(g=>g.id!==v);S.dead=(S.dead||[]).concat(v).slice(-300);touch();save();dropGames([v]);ui.modal=null;ui.tab='games';render()}),
+ mok:()=>{const f=modalOk;ui.modal=null;modalOk=null;if(f)f();else render()},mx:()=>{ui.modal=null;modalOk=null;render()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='mx'&&e.target.closest('[data-stop]')&&e.target.closest('[data-a]')!==b)return;if(b.dataset.a==='mx'&&b.classList.contains('modal')&&e.target!==b)return;const f=A[b.dataset.a];if(f)f(b.dataset.v,b)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-a=flip]')){e.preventDefault();A.flip()}if(e.key==='Enter'&&e.target.matches('[data-f=guess]'))A.guess();if(e.key==='Escape'&&ui.modal)A.mx()});
+let st;document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;
+ if(f==='name')S.players[+t.dataset.v]=t.value;
+ else if(f==='cw')S.custom[+t.dataset.v]=t.value;
+ else if(f==='clue'){S.cur.rounds[S.cur.rounds.length-1].clues[t.dataset.v]=t.value}
+ else if(f==='guess'){ui.guess=t.value;return}
+ clearTimeout(st);st=setTimeout(()=>{if(f!=='clue')touch();save()},400)});
+/* Sauvegarde sur le compte (db), avec repli sur cet appareil */
+let DB=null,BASE=null,pt;
+function touch(){S.upd=Date.now();save();clearTimeout(pt);pt=setTimeout(pushProf,1500)}
+const prof=()=>({players:S.players,u:S.u,w:S.w,mode:S.mode,rnd:!!S.rnd,used:S.used.slice(-200),upd:S.upd,cleared:S.cleared||0,sid:S.sid,dead:(S.dead||[]).slice(-300)});
+let lastProf='';
+async function pushProf(){if(!BASE)return;const p=prof(),j=JSON.stringify(p);if(j===lastProf)return;try{await BASE.set(p);lastProf=j}catch(e){}}
+async function pushGame(g){if(!BASE)return;try{await BASE.collection('games').doc(g.id).set(g)}catch(e){if(e&&e.code==='quota_exceeded')toast('Stockage du compte plein, partie gardée sur cet appareil')}}
+async function dropGames(ids){if(!BASE)return;await pushProf();for(const id of ids){try{await BASE.collection('games').doc(id).delete()}catch(e){}}}
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+async function initCloud(){
+ for(let k=0;k<30&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,100));
+ if(!(window.claude&&window.claude.use))return;
+ try{
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const base=db.doc('data/users/'+id+'/undercover');
+  const [ps,gs]=await timeout(Promise.all([base.get(),base.collection('games').orderBy('ts','desc').limit(1000).get()]),10000);
+  const rp=ps.exists?ps.data():null;
+  if(rp){
+   S.cleared=Math.max(S.cleared||0,rp.cleared||0);
+   S.dead=[...new Set([...(S.dead||[]),...(rp.dead||[])])].slice(-300);
+   if((rp.upd||0)>(S.upd||0)){if(Array.isArray(rp.players)&&rp.players.length>=3)S.players=rp.players.map(String);if(rp.u!=null)S.u=rp.u;if(rp.w!=null)S.w=rp.w;if(rp.mode)S.mode=rp.mode;if(rp.rnd!=null)S.rnd=!!rp.rnd;if(rp.sid)S.sid=String(rp.sid);if(Array.isArray(rp.used))S.used=rp.used;S.upd=rp.upd}
+  }
+  const dead=new Set(S.dead||[]),remote=gs.docs.map(d=>d.data()).filter(g=>g&&g.id&&Array.isArray(g.players)),rid=new Set(remote.map(g=>g.id)),have=new Set(S.games.map(g=>g.id));
+  remote.forEach(g=>{if(!have.has(g.id))S.games.push(JSON.parse(JSON.stringify(g)))});
+  S.games=S.games.filter(g=>g.ts>(S.cleared||0)&&!dead.has(g.id)).sort((a,b)=>b.ts-a.ts);
+  BASE=base;DB=db;cloud='cloud';save();
+  if(!(view==='setup'&&document.activeElement&&document.activeElement.matches('input'))&&!(view==='game'&&document.activeElement&&document.activeElement.matches('input')))render();
+  await pushProf();
+  for(const g of S.games)if(!rid.has(g.id))await pushGame(g);
+  for(const g of remote)if(!S.games.some(x=>x.id===g.id)){try{await base.collection('games').doc(g.id).delete()}catch(e){}}
+ }catch(e){}
+}
+render();initCloud();
+}
+</script>
+</body>
+</html>

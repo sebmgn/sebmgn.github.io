@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les jeux de Seb</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: une étagère de jeux de société, chaleureuse et directe
+   IDEA: trois boîtes de jeu posées côte à côte
+   PICTURE: chaque boîte porte l'emblème de son jeu
+   COLOUR and TYPE: prune profond, une couleur franche par boîte ; Lilita One + Nunito
+   LAYOUT: une colonne sur téléphone, trois boîtes sur grand écran */
+:root{color-scheme:dark;--bg:#1d1125;--ink:#f7effc;--muted:#bba7c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#3a2147,var(--bg) 70%) fixed,var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;min-height:100dvh}
+main{max-width:1040px;margin:0 auto;padding:clamp(24px,6vw,64px) 18px 40px}
+h1{font:400 clamp(40px,10vw,64px)/1.05 'Lilita One',Nunito,sans-serif;margin:0 0 8px;text-wrap:balance}
+p{margin:0}.muted{color:var(--muted)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}
+.box{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:26px;color:#fff;text-decoration:none;min-height:300px;box-shadow:0 8px 0 rgba(0,0,0,.35);transition:transform .12s}
+.box:hover,.box:focus-visible{transform:translateY(-4px)}.box:active{transform:translateY(3px)}
+.box:focus-visible{outline:4px solid #ffc23d;outline-offset:3px}
+.box h2{font:400 34px/1.05 'Lilita One',Nunito,sans-serif;margin:0}
+.box p{font-size:16px;opacity:.95}
+.box .go{margin-top:auto;align-self:flex-start;background:rgba(0,0,0,.28);padding:8px 16px;border-radius:99px;font-weight:800}
+.box svg{width:100%;height:110px}
+.u{background:#ff5d4f}.m{background:#12976f}.g{background:#2a3f9c}
+footer{margin-top:28px;font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.box{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Les jeux de Seb</h1>
+<p class="muted">Trois jeux à lancer d'un doigt, sur téléphone comme sur ordinateur.</p>
+<div class="shelf">
+<a class="box u" href="undercover/">
+<svg viewBox="0 0 300 110" aria-hidden="true"><g fill="#2a1730"><circle cx="70" cy="62" r="34" fill="#ffd9d4"/><path d="M38 58c0-12 18-13 32-7 14-6 32-5 32 7 0 14-18 16-26 9-4-3-8-3-12 0-8 7-26 5-26-9z"/><circle cx="150" cy="62" r="38" fill="#fff"/><path d="M114 58c0-13 20-15 36-8 16-7 36-5 36 8 0 16-20 18-29 10-5-3-9-3-14 0-9 8-29 6-29-10z" fill="#fff" stroke="#2a1730" stroke-width="4"/><circle cx="136" cy="59" r="6"/><circle cx="164" cy="59" r="6"/><circle cx="230" cy="62" r="34" fill="#ffd9d4"/><path d="M198 58c0-12 18-13 32-7 14-6 32-5 32 7 0 14-18 16-26 9-4-3-8-3-12 0-8 7-26 5-26-9z"/></g></svg>
+<h2>Undercover</h2><p>Un mot, des amis, un ou deux infiltrés. Un seul téléphone qu'on se passe.</p><span class="go">Jouer</span></a>
+<a class="box m" href="mot-cache/">
+<svg viewBox="0 0 300 110" aria-hidden="true" font-family="Nunito,sans-serif" font-weight="800" font-size="34" text-anchor="middle"><g><rect x="22" y="30" width="48" height="52" rx="9" fill="#fff"/><text x="46" y="68" fill="#12976f">C</text><rect x="76" y="30" width="48" height="52" rx="9" fill="#eda100"/><text x="100" y="68" fill="#fff">A</text><rect x="130" y="30" width="48" height="52" rx="9" fill="#0b6b4e"/><text x="154" y="68" fill="#fff">C</text><rect x="184" y="30" width="48" height="52" rx="9" fill="#fff"/><text x="208" y="68" fill="#12976f">H</text><rect x="238" y="30" width="48" height="52" rx="9" fill="#eda100"/><text x="262" y="68" fill="#fff">E</text></g></svg>
+<h2>Mot Caché</h2><p>Trouve le mot en six essais. De 4 à 8 lettres, parties illimitées, défis entre copains.</p><span class="go">Jouer</span></a>
+<a class="box g" href="globe/">
+<svg viewBox="0 0 300 110" aria-hidden="true"><circle cx="150" cy="55" r="48" fill="#16224f"/><path d="M118 34c14-8 30-6 36 2 5 8-4 14-14 16-12 3-10 14-22 12-10-2-12-22 0-30z" fill="#fed976"/><path d="M160 52c10-4 24 0 26 10 2 12-10 22-20 20-10-2-16-24-6-30z" fill="#fc4e2a"/><path d="M128 74c8-2 14 4 12 12-2 6-10 8-14 2-3-5-3-12 2-14z" fill="#feb24c"/><circle cx="150" cy="55" r="48" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><text x="222" y="44" font-family="Lilita One,sans-serif" font-size="44" fill="#ffd166">?</text></svg>
+<h2>Globe Mystère</h2><p>La Terre est coloriée, mais par quoi ? 425 cartes, 13 thèmes, un QCM à quatre choix.</p><span class="go">Jouer</span></a>
+</div>
+<footer><a href="../" style="color:inherit;font-weight:800">Retour au hub</a> · Les scores et l'historique sont enregistrés sur l'appareil utilisé.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Globe Mystère</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curieux et joueur, un atlas qu'on fait tourner entre amis
+   IDEA: un globe de salle de classe dont la légende a été arrachée
+   PICTURE: la Terre en grand, colorée par une donnée inconnue
+   COLOUR and TYPE: nuit indigo, océan bleu profond, pays en dégradé chaud ; Outfit
+   LAYOUT: globe au centre, légende muette, quatre réponses au pouce */
+:root{color-scheme:dark;--bg:#0d1030;--bg2:#171c4a;--ink:#f4f5ff;--muted:#a9afd6;--line:#343a78;--card:#1b2054;--acc:#ffd166;--ok:#2fbf8f;--ko:#ef5d6c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(90% 55% at 50% 30%,var(--bg2),var(--bg) 75%) fixed,var(--bg);color:var(--ink);font:500 16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:620px;margin:0 auto;min-height:100dvh;padding:8px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:800 18px/1 Outfit,sans-serif;margin:0;white-space:nowrap}
+h2{font:800 22px/1.15 Outfit,sans-serif;margin:0;text-wrap:balance}p{margin:0}
+.muted{color:var(--muted)}.small{font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:15px;white-space:nowrap}
+.ic{min-width:38px;height:38px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 18px Outfit,sans-serif;cursor:pointer;padding:0 10px}
+.globe{position:relative;flex:1;min-height:300px;margin:0 -12px}
+.globe canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.fsq{display:none}
+.tip{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:rgba(13,16,48,.88);border:2px solid var(--line);padding:5px 12px;border-radius:99px;font-weight:700;font-size:14px;pointer-events:none;max-width:92%;text-align:center;z-index:2}
+.zoom{position:absolute;right:10px;bottom:4px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#dock{display:flex;flex-direction:column;gap:6px}
+body.fs .globe{position:fixed;inset:0;margin:0;min-height:0;z-index:5;background:radial-gradient(80% 60% at 50% 40%,var(--bg2),var(--bg) 78%)}
+body.fs header{position:fixed;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;z-index:7;pointer-events:none}
+body.fs header h1{visibility:hidden}body.fs header>div{pointer-events:auto}
+body.fs #dots{position:fixed;top:max(22px,calc(env(safe-area-inset-top) + 14px));left:12px;z-index:7}
+body.fs .tip{top:max(58px,calc(env(safe-area-inset-top) + 50px))}
+body.fs .zoom{position:fixed;right:12px;top:max(62px,calc(env(safe-area-inset-top) + 54px));bottom:auto;z-index:7}
+body.fs #dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(640px,calc(100% - 16px));z-index:7;background:rgba(13,16,48,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:2px solid var(--line);border-radius:18px;padding:10px;max-height:56dvh;overflow:auto}
+body.fs .rev{background:none;border:0;padding:4px 2px}
+@media (min-width:900px){body.fs #dock{left:14px;transform:none;width:390px;bottom:14px;max-height:calc(100dvh - 80px)}body.fs #dots{left:14px}}
+.zoom .ic{height:40px;min-width:40px;border-radius:50%;font-size:15px;padding:0}.zoom .ic.on{background:var(--acc);color:#2a1d00;border-color:var(--acc)}
+.legend{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;white-space:nowrap;color:var(--muted);flex-wrap:wrap}
+.legend .sw{display:flex}.legend .sw i{width:14px;height:12px}.legend .sw i:first-child{border-radius:4px 0 0 4px}.legend .sw i:last-child{border-radius:0 4px 4px 0}
+.legend .nd{width:14px;height:14px;border-radius:4px;background:#4a5074;display:inline-block;margin-left:8px}
+.q{font:800 17px/1.2 Outfit,sans-serif;text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{min-height:50px;padding:6px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px/1.15 Outfit,sans-serif;cursor:pointer;text-align:center}
+.opt:active{transform:scale(.97)}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#06281d}
+.opt.bad{background:var(--ko);border-color:var(--ko);color:#fff}
+.opt.dim{opacity:.45}
+.opt:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:54px;border-radius:14px;border:0;background:var(--acc);color:#2a1d00;font:800 17px Outfit,sans-serif;cursor:pointer;width:100%;padding:8px 14px}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.rev{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.top{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 8px;font-size:15px}
+.top span:nth-child(3n+1){color:var(--muted);font-weight:700}
+.top span:nth-child(3n){font-weight:700;white-space:nowrap;text-align:right}
+.modal{position:fixed;inset:0;background:rgba(6,8,26,.75);display:grid;place-items:center;padding:16px;z-index:20}
+.sheet{background:var(--bg2);border:2px solid var(--line);border-radius:22px;padding:22px;max-width:420px;width:100%;max-height:90dvh;overflow:auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+.big{font:800 64px/1 Outfit,sans-serif;color:var(--acc)}
+.th{display:grid;grid-template-columns:1fr 1fr;gap:8px}.th .opt{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:64px}.th .opt span{font-weight:500;font-size:13px;color:var(--muted)}.th .opt:first-child{grid-column:1/-1}.th .opt.cur{border-color:var(--acc)}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.st b{display:block;font:800 26px/1.1 Outfit,sans-serif}.st span{font-size:13px;color:var(--muted)}
+.dots{display:flex;gap:5px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.g{background:var(--ok)}.dots i.b{background:var(--ko)}.dots i.c{background:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>Globe Mystère</h1><div style="display:flex;gap:6px;align-items:center"><span class="pill" id="score">0 / 0</span><a href="../" style="display:inline-grid;place-items:center;min-width:38px;height:38px;border-radius:12px;border:2px solid var(--line);color:inherit;text-decoration:none;font-weight:700" aria-label="Tous les jeux">⌂</a><button class="ic" data-a="themes" aria-label="Changer de thème">☰</button><button class="ic" data-a="stats" aria-label="Statistiques">★</button><button class="ic" data-a="help" aria-label="Règles">?</button></div></header>
+<div class="dots" id="dots"></div>
+<div class="globe"><canvas id="cv" aria-label="Globe terrestre coloré, à faire tourner"></canvas><div class="tip" id="tip" hidden></div><div class="fsq" id="fsq"></div><div class="zoom"><button class="ic" data-a="fs" id="fsb" aria-label="Plein écran">⛶</button><button class="ic on" data-a="relief" id="rlb" aria-label="Relief 3D" aria-pressed="true">3D</button><button class="ic" data-a="zin" aria-label="Zoomer">+</button><button class="ic" data-a="zout" aria-label="Dézoomer">−</button></div></div>
+<div id="dock"><div class="legend" id="legend"></div>
+<div id="panel"><p class="muted" style="text-align:center">Chargement de la carte</p></div></div>
+</div>
+<div id="layer"></div>
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PALS=[["#ffffb2","#fed976","#feb24c","#fd8d3c","#fc4e2a","#e31a1c","#b10026"],["#feebe2","#fcc5c0","#fa9fb5","#f768a1","#dd3497","#ae017e","#7a0177"],["#ffffcc","#d9f0a3","#addd8e","#78c679","#41ab5d","#238443","#005a32"]];
+const ND='#4a5074',KEY='globemystere.v1',LEN=10;
+const THEMES=[['all','Tout mélangé'],['champs','Champs et épices'],['fruits','Fruits et légumes'],['animal','Élevage, viande et lait'],['assiette','Dans l\'assiette'],['humain','Population'],['sante','Santé et éducation'],['economie','Économie et commerce'],['techno','Technologies et transports'],['nature','Nature, terres et forêts'],['energie','Énergie'],['climat','Climat et pollution'],['geo','Géographie et records'],['sport','Sport']];
+const tname=id=>(THEMES.find(t=>t[0]===id)||THEMES[0])[1];
+let MAPS=[],ISO2={},FEAT=[],ready=false;
+let S={best:0,games:0,ok:0,total:0,seen:[]};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let fsOn=!!S.fs;if(fsOn)document.body.classList.add('fs');
+let G=null,ui={modal:null,sel:null},rot=[-10,-18],zoom=1,spin=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('cv'),ctx=cv.getContext('2d'),proj=d3.geoOrthographic().clipAngle(90).precision(.4),path=d3.geoPath(proj,ctx),grat=d3.geoGraticule10();
+let dn;try{dn=new Intl.DisplayNames(['fr'],{type:'region'})}catch(e){}
+const cname=f=>{const c=ISO2[f.id];let n;try{n=c&&dn?dn.of(c):null}catch(e){}return n||f.properties.name};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nf=new Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:1}),nf1=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
+const nf0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const fmt=(v,u)=>(v>=1e6?nf.format(v):v>=1000?nf0.format(v):nf1.format(v))+' '+u;
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);draw()}
+const HMAX=.1;let relief=true,animT0=0;
+const ease=t=>t>=1?1:1-Math.pow(1-t,3);
+let dockH=0,sideW=0;
+function geom(){const w=cv.width,h=cv.height,top=fsOn?Math.min(h*.07,56*(w/Math.max(1,cv.clientWidth))):0,hh=h-(fsOn?Math.min(dockH,h*.42):0)-top,R=Math.min(w*.485,hh*.48);const sx=fsOn&&sideW?Math.max(0,Math.min(sideW/2,(sideW+R)-w/2+0)):0;return {w,h,cx:w/2+Math.max(0,Math.min(sx,w/2-R-8)),cy:top+hh/2,R,Rz:R*zoom}}
+function measure(){const d=$('dock'),k=cv.width/Math.max(1,cv.clientWidth),v=fsOn&&!matchMedia('(min-width:900px)').matches?(d.getBoundingClientRect().height+14)*k:0;const sw=fsOn&&matchMedia('(min-width:900px)').matches?418*k:0;if(Math.abs(v-dockH)>2||sw!==sideW){dockH=v;sideW=sw;draw()}}
+function lighten(hex,k){const n=parseInt(hex.slice(1),16),f=c=>Math.round(c+(255-c)*k);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function shade(hex,k){const n=parseInt(hex.slice(1),16),f=c=>Math.round(c*k);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function draw(){
+ const {w,h,cx,cy,Rz}=geom();if(!w)return;
+ proj.translate([cx,cy]).scale(Rz).rotate(rot);
+ ctx.clearRect(0,0,w,h);
+ const halo=ctx.createRadialGradient(cx,cy,Rz*.96,cx,cy,Rz*1.12);halo.addColorStop(0,'rgba(120,150,255,.28)');halo.addColorStop(1,'rgba(120,150,255,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(cx,cy,Rz*1.12,0,7);ctx.fill();
+ /* relief : liste des pays surélevés, du plus loin au plus proche */
+ const ex=[];
+ if(ready&&G&&relief){const rt=d3.geoRotation(rot),k=ease((performance.now()-animT0)/900),D=Math.PI/180;
+  for(const f of FEAT){const hh=G.hgt[f.id];if(!hh)continue;const q=rt(f.c),z=Math.cos(q[1]*D)*Math.cos(q[0]*D);if(z>-.6)ex.push({f,z,e:hh*k})}
+  ex.sort((a,b)=>a.z-b.z);ctx.lineJoin='round'}
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,Rz,0,7);ctx.clip();
+ const g=ctx.createRadialGradient(cx-Rz*.3,cy-Rz*.4,Rz*.1,cx,cy,Rz);g.addColorStop(0,'#2d44a0');g.addColorStop(1,'#111a4c');
+ ctx.fillStyle=g;ctx.fillRect(cx-Rz,cy-Rz,2*Rz,2*Rz);
+ ctx.beginPath();path(grat);ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;ctx.stroke();
+ const edge='rgba(13,16,48,.8)',lw0=Math.max(.6,Rz/420);
+ if(ready&&G){const col=G.col;ctx.lineWidth=lw0;ctx.strokeStyle=edge;
+  for(const f of FEAT){ctx.beginPath();path(f);ctx.fillStyle=col[f.id]||ND;ctx.fill();ctx.stroke()}
+  if(ui.sel&&!(relief&&G.hgt[ui.sel.id])){ctx.beginPath();path(ui.sel);ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,Rz/120);ctx.stroke()}}
+ const sh=ctx.createRadialGradient(cx-Rz*.35,cy-Rz*.45,Rz*.2,cx,cy,Rz);sh.addColorStop(0,'rgba(255,255,255,.08)');sh.addColorStop(.6,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,20,.42)');ctx.fillStyle=sh;ctx.fillRect(cx-Rz,cy-Rz,2*Rz,2*Rz);
+ ctx.restore();ctx.beginPath();ctx.arc(cx,cy,Rz,0,7);ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1.5;ctx.stroke();
+ /* passe avant : murs exacts (un quadrilatère par segment de frontière, sauf sur la coupe de l'horizon) puis face du dessus */
+ if(ex.length){const lim=(Rz-1.2)*(Rz-1.2);
+  for(const o of ex){cap.rings=[];pathCap(o.f);if(!cap.rings.length)continue;const c=G.col[o.f.id],R2=Rz*Rz,T=p=>{const dx=p[0]-cx,dy=p[1]-cy,zz=Math.sqrt(Math.max(0,1-(dx*dx+dy*dy)/R2)),q=1+o.e*Math.min(1,zz/.5);return [cx+dx*q,cy+dy*q]},wall=shade(c,.62),edge=p=>(p[0]-cx)*(p[0]-cx)+(p[1]-cy)*(p[1]-cy)>=lim;
+   ctx.beginPath();for(const r of cap.rings){const n=r.length;if(n<2)continue;let a=r[n-1],ta=T(a),ea=edge(a);for(let i=0;i<n;i++){const b=r[i],tb=T(b),eb=edge(b);if(!(ea&&eb)){if((b[0]-a[0])*(ta[1]-a[1])-(b[1]-a[1])*(ta[0]-a[0])>=0){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(tb[0],tb[1]);ctx.lineTo(ta[0],ta[1])}else{ctx.moveTo(a[0],a[1]);ctx.lineTo(ta[0],ta[1]);ctx.lineTo(tb[0],tb[1]);ctx.lineTo(b[0],b[1])}ctx.closePath()}a=b;ta=tb;ea=eb}}
+   ctx.fillStyle=wall;ctx.strokeStyle=wall;ctx.lineWidth=.8;ctx.fill();ctx.stroke();
+   const sel=ui.sel===o.f;ctx.beginPath();for(const r of cap.rings){if(r.length<3)continue;r.forEach((p,i)=>{const t=T(p);i?ctx.lineTo(t[0],t[1]):ctx.moveTo(t[0],t[1])});ctx.closePath()}
+   ctx.fillStyle=c;ctx.fill();
+   /* contour du dessus, sans tracer la coupe de l'horizon */
+   ctx.beginPath();for(const r of cap.rings){const n=r.length;if(n<3)continue;let a=r[n-1],ea=edge(a);for(let i=0;i<n;i++){const b=r[i],eb=edge(b);if(!(ea&&eb)){const ta=T(a),tb=T(b);ctx.moveTo(ta[0],ta[1]);ctx.lineTo(tb[0],tb[1])}a=b;ea=eb}}
+   ctx.strokeStyle=sel?'#fff':'rgba(8,10,34,.85)';ctx.lineWidth=sel?Math.max(2,Rz/120):lw0;ctx.lineCap='round';ctx.stroke()}}
+}
+const cap={rings:[],cur:null,beginPath(){},closePath(){},arc(){},moveTo(x,y){this.cur=[[x,y]];this.rings.push(this.cur)},lineTo(x,y){this.cur.push([x,y])}},pathCap=d3.geoPath(proj,cap),projB=d3.geoOrthographic().clipAngle(null).precision(.4),pathB=d3.geoPath(projB,cap);
+function heights(m){const vs=Object.values(m.v),mn=Math.min(...vs),mx=Math.max(...vs),o={};for(const id in m.v)o[id]=HMAX*(.06+.94*Math.pow(mx>mn?(m.v[id]-mn)/(mx-mn):1,.6));return o}
+function colors(m,pal){const e=Object.entries(m.v).sort((a,b)=>a[1]-b[1]),n=e.length,c={};e.forEach(([id,v],i)=>{c[id]=pal[Math.min(6,Math.floor(7*i/n))]});return c}
+function newGame(theme){
+ theme=THEMES.some(t=>t[0]===theme)?theme:(S.theme||'all');S.theme=theme;
+ const all=MAPS.map((m,i)=>i).filter(i=>theme==='all'||MAPS[i].c===theme);
+ let pool=all.filter(i=>!S.seen.includes(MAPS[i].id));
+ if(pool.length<LEN){const ids=new Set(all.map(i=>MAPS[i].id));S.seen=S.seen.filter(x=>!ids.has(x));pool=all}
+ G={theme,order:shuffle(pool).slice(0,LEN),k:-1,res:[]};ui.modal=null;save();next();
+}
+function next(){
+ G.k++;if(G.k>=LEN)return endGame();
+ const m=MAPS[G.order[G.k]];S.seen=S.seen.concat(m.id).slice(-150);save();
+ const same=shuffle(MAPS.filter(x=>x.c===m.c&&x.id!==m.id)).slice(0,G.theme==='all'?2:3),other=shuffle(MAPS.filter(x=>x.c!==m.c)).slice(0,3-same.length);
+ G.m=m;G.opts=shuffle([m,...same,...other]);G.ans=null;G.pal=PALS[Math.floor(Math.random()*PALS.length)];G.col=colors(m,G.pal);G.hgt=heights(m);animT0=performance.now();ui.sel=null;render();draw();
+}
+function answer(id){if(G.ans)return;G.ans=id;const ok=id===G.m.id;G.res.push(ok);S.total++;if(ok)S.ok++;save();render();tip()}
+function endGame(){const sc=G.res.filter(Boolean).length;S.games++;S.best=Math.max(S.best,sc);S.upd=Date.now();save();push();ui.modal='end';render()}
+function tip(){const t=$('tip'),f=ui.sel;if(!f){t.hidden=true;return}const v=G&&G.ans?G.m.v[f.id]:null;t.textContent=cname(f)+(G&&G.ans?' : '+(v!=null?fmt(v,G.m.u):'pas de donnée'):'');t.hidden=false}
+function render(){
+ if(!ready||!G)return;const m=G.m,sc=G.res.filter(Boolean).length;
+ $('score').textContent=sc+' / '+G.res.length;
+ $('dots').innerHTML=[...Array(LEN)].map((_,i)=>`<i class="${i<G.res.length?(G.res[i]?'g':'b'):i===G.k?'c':''}"></i>`).join('');
+ $('legend').innerHTML=`<span>moins</span><span class="sw">${G.pal.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span>plus</span><span><i class="nd"></i> pas de donnée</span>`;
+ $('fsq').textContent=G.ans?m.t:'Que montre cette carte ?';
+ let h=`<div style="display:flex;flex-direction:column;gap:6px"><p class="q">${G.ans?(G.ans===m.id?'Bien vu !':'Raté !'):'Que montre cette carte ?'}</p><div class="opts">${G.opts.map(o=>`<button class="opt ${G.ans?(o.id===m.id?'good':o.id===G.ans?'bad':'dim'):''}" data-a="ans" data-v="${esc(o.id)}" ${G.ans?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>`;
+ if(G.ans){const top=Object.entries(m.v).sort((a,b)=>b[1]-a[1]).slice(0,5),byId=Object.fromEntries(FEAT.map(f=>[f.id,f]));
+  h+=`<button class="btn" data-a="next">${G.k<LEN-1?'Carte suivante':'Voir mon score'}</button><div class="rev"><h2>${esc(m.t)}</h2><div class="top">${top.map(([id,v],i)=>{const f=byId[id];let n=f?cname(f):null;if(!n){try{n=dn.of(ISO2[id])}catch(e){n=ISO2[id]||id}}return `<span>${i+1}</span><span>${esc(n)}</span><span>${esc(fmt(v,m.u))}</span>`}).join('')}</div><p class="muted small">Source : ${esc(m.s)}, données ${m.y0===m.y1?m.y1:m.y0+' à '+m.y1}. ${m.n?esc(m.n)+' ':''}Touche un pays pour voir sa valeur.</p></div>`}
+
+ $('panel').innerHTML=h+'</div>';
+ measure();
+ const md=ui.modal;
+ $('layer').innerHTML=md?`<div class="modal" data-a="close"><div class="sheet" role="dialog" aria-modal="true">${md==='end'?endHtml():md==='stats'?statsHtml():md==='theme'?themeHtml():helpHtml()}</div></div>`:'';
+}
+function endHtml(){const sc=G.res.filter(Boolean).length;return `<p class="muted">Partie terminée</p><div class="big">${sc} / ${LEN}</div><h2>${sc===LEN?'Sans faute, géographe en chef !':sc>=8?'Excellent coup d\'œil !':sc>=5?'Pas mal du tout.':'Le globe garde ses secrets.'}</h2><p class="muted">Ton record : ${S.best} / ${LEN}</p><button class="btn" data-a="new">Rejouer « ${esc(tname(G.theme))} »</button><button class="btn alt" data-a="themes">Changer de thème</button><button class="btn alt" data-a="copy">Copier mon score</button>`}
+function themeHtml(){return `<h2>Choisis un thème</h2><p class="muted small">10 cartes par partie. Dans un thème, les 4 propositions sont toutes du même thème : c'est plus corsé.</p><div class="th">${THEMES.map(([id,n])=>{const c=id==='all'?MAPS.length:MAPS.filter(m=>m.c===id).length;return `<button class="opt${G&&G.theme===id?' cur':''}" data-a="theme" data-v="${id}"><b>${esc(n)}</b><span>${c} cartes</span></button>`}).join('')}</div>`}
+function statsHtml(){return `<h2>Statistiques</h2><div class="st"><div><b>${S.best} / ${LEN}</b><span>record</span></div><div><b>${S.games}</b><span>parties finies</span></div><div><b>${S.total?Math.round(100*S.ok/S.total):0} %</b><span>bonnes réponses</span></div></div><p class="muted small">${cloud?'Sauvegardées sur ton compte.':'Sauvegardées sur cet appareil.'} ${MAPS.length} cartes différentes en réserve.</p><button class="btn alt" data-a="close">Fermer</button>`}
+function helpHtml(){return `<h2>Comment jouer</h2><p>Le globe est coloré selon une donnée réelle, mais la légende a disparu. Plus un pays est foncé et surélevé, plus la valeur y est élevée. Fais tourner le globe au doigt et touche un pays pour voir son nom. Le bouton 3D remet la carte à plat, et ⛶ passe en plein écran avec les questions par-dessus la planète (le jeu s'en souvient). Les pays gris n'ont rien ou pas de donnée.</p><p>Fais tourner la Terre, observe où ça se concentre, puis choisis parmi les 4 propositions. Une partie compte 10 cartes.</p><p class="muted small">Le bouton ☰ change de thème. Données : FAO pour l'agriculture, l'élevage, la forêt et l'assiette (quantités disponibles par habitant), Banque mondiale, Our World in Data pour l'énergie et le CO2, CIA World Factbook pour la géographie, Olympedia, F1DB et une base ouverte de matchs internationaux pour le sport. La source et l'année s'affichent après chaque réponse. Les couleurs classent les pays entre eux, du plus faible au plus fort.</p><button class="btn alt" data-a="close">Fermer</button>`}
+const A={
+ ans:v=>answer(v),next:()=>next(),new:()=>newGame(G&&G.theme),theme:v=>newGame(v),themes:()=>{ui.modal='theme';render()},
+ stats:()=>{ui.modal='stats';render()},help:()=>{ui.modal='help';render()},close:()=>{if(ui.modal==='end'||(ui.modal==='theme'&&G&&G.k>=LEN))return;ui.modal=null;render()},
+ zin:()=>{zoom=Math.min(4,zoom*1.4);draw()},
+ relief:()=>{relief=!relief;$('rlb').classList.toggle('on',relief);$('rlb').setAttribute('aria-pressed',relief);animT0=performance.now();draw()},
+ fs:()=>{fsOn=!fsOn;document.body.classList.toggle('fs',fsOn);S.fs=fsOn;save();$('fsb').textContent=fsOn?'✕':'⛶';$('fsb').setAttribute('aria-label',fsOn?'Quitter le plein écran':'Plein écran');
+  const el=document.documentElement;try{if(fsOn&&el.requestFullscreen){realFs=true;el.requestFullscreen().catch(()=>{realFs=false})}else if(!fsOn&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){realFs=false}
+  setTimeout(()=>{size();measure()},60)},
+zout:()=>{zoom=Math.max(1,zoom/1.4);draw()},
+ copy:()=>{const sc=G.res.filter(Boolean).length,t=`Globe Mystère : ${sc}/${LEN} ${G.res.map(r=>r?'🟢':'🔴').join('')}`;try{navigator.clipboard.writeText(t).then(()=>{document.querySelector('[data-a=copy]').textContent='Score copié'},()=>{document.querySelector('[data-a=copy]').textContent='Copie refusée'})}catch(e){}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.classList.contains('modal')&&e.target!==b)return;const f=A[b.dataset.a];if(f)f(b.dataset.v)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.modal)A.close()});
+/* Rotation au doigt, toucher pour nommer un pays */
+let drag=null,realFs=false;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&realFs){realFs=false;if(fsOn)A.fs()}setTimeout(()=>{size();measure()},60)});
+cv.addEventListener('pointerdown',e=>{spin=false;drag={x:e.clientX,y:e.clientY,r:rot.slice(),m:0};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.abs(dx)+Math.abs(dy));if(drag.m<5)return;const bb=cv.getBoundingClientRect(),k=150/(Math.min(bb.width,bb.height)*zoom);rot=[drag.r[0]+dx*k,Math.max(-85,Math.min(85,drag.r[1]-dy*k))];draw()});
+const up=e=>{if(!drag)return;const tap=drag.m<5;drag=null;cv.style.cursor='grab';if(tap&&ready){const r=cv.getBoundingClientRect(),s=cv.width/r.width,x=(e.clientX-r.left)*s,y=(e.clientY-r.top)*s,gm=geom();if(Math.hypot(x-gm.cx,y-gm.cy)>gm.Rz){ui.sel=null}else{const p=proj.invert([x,y]);ui.sel=p?FEAT.find(f=>d3.geoContains(f,p))||null:null}tip();draw()}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(1,Math.min(4,zoom*(e.deltaY<0?1.15:1/1.15)));draw()},{passive:false});
+const ro=new ResizeObserver(()=>{size();measure()});ro.observe(cv);if(fsOn){$('fsb').textContent='✕';$('fsb').setAttribute('aria-label','Quitter le plein écran')}
+(function loop(){const an=performance.now()-animT0<950;if(spin){rot=[rot[0]+.12,rot[1]];draw()}else if(an)draw();requestAnimationFrame(loop)})();
+/* Stats sur le compte, repli sur l'appareil */
+let cloud=false,DOC=null,busy=false,again=false;
+async function push(){if(!DOC)return;if(busy){again=true;return}busy=true;try{await DOC.set({best:S.best,games:S.games,ok:S.ok,total:S.total,upd:S.upd||Date.now()})}catch(e){}busy=false;if(again){again=false;push()}}
+(async()=>{
+ for(let k=0;k<30&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,100));
+ try{
+  if(!(window.claude&&window.claude.use))return;
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const d=db.doc('data/users/'+id+'/globe'),sn=await Promise.race([d.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),10000))]);
+  let diff=!sn.exists&&S.games>0;
+  if(sn.exists){const r=sn.data()||{};if((+r.total||0)>S.total){S.games=+r.games||0;S.ok=+r.ok||0;S.total=+r.total||0}else if((+r.total||0)<S.total)diff=true;if((+r.best||0)>S.best)S.best=+r.best;else if((+r.best||0)<S.best)diff=true}
+  DOC=d;cloud=true;save();if(ui.modal==='stats')render();if(diff)push();
+ }catch(e){}
+})();
+Promise.all([fetch('world.json').then(r=>r.json()),fetch('data.json').then(r=>r.json())]).then(([w,d])=>{
+ FEAT=topojson.feature(w,w.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');FEAT.forEach(f=>{let g=f.geometry;if(g.type==='MultiPolygon'){let best=null,ba=-1;for(const c of g.coordinates){const a=d3.geoArea({type:'Polygon',coordinates:c});if(a>ba){ba=a;best=c}}g={type:'Polygon',coordinates:best}}f.c=d3.geoCentroid(g)});MAPS=d.maps;ISO2=d.iso2;ready=true;newGame(S.theme);ui.modal='theme';render();size();
+}).catch(()=>{$('panel').innerHTML='<p class="muted" style="text-align:center">Les données n\'ont pas pu être chargées. Recharge la page.</p>'});
+}
+</script>
+</body>
+</html>
