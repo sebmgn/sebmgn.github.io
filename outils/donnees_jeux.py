@@ -46,10 +46,13 @@ TH=[('sp_pop_totl','Lequel est le plus peuplé ?','pop'),('ag_srf_totl_k2','Lequ
 ('sm_pop_totl_zs','Où la part d\'immigrés est-elle la plus forte ?',''),('sp_pop_65up_to_zs','Où la part des 65 ans et plus est-elle la plus forte ?',''),('en_ghg_co2_pc_ce_ar5','Où émet-on le plus de CO2 par habitant ?',''),('sh_prv_smok','Où y a-t-il la plus grande part de fumeurs ?',''),
 ('sp_jo_ete','Lequel a gagné le plus de médailles aux JO d\'été ?',''),('sheep_stocks','Lequel a le plus de moutons ?','')]
 pop=M['sp_pop_totl']['v']; connus={k for n,k in N3.items() if k in pays and pop.get(n,0)>2.5e6}|{'IS','LU','MT','CY','EE','MC','BT','SI','LV','BW'}
+# La Banque mondiale compte les eaux territoriales ou l'outre-mer de certains pays : superficie du CIA World Factbook, sans ces ajouts (France et Norvège sans leurs territoires lointains, Serbie sans le Kosovo)
+SUP={'AE':83600,'CA':9984670,'DO':48670,'FR':551500,'HR':56594,'IR':1648195,'MC':2,'NO':323802,'RS':77474,'SE':450295}
 stats=[]
 for i,q,g in TH:
     m=M[i]; v={N3[n]:x for n,x in m['v'].items() if N3.get(n) in connus and x}
-    assert len(v)>25,(i,len(v)); stats.append({'id':i,'q':q,'u':m['u'],'y':m['y'],'s':m['s'],'l':adresse(m),'g':g,'v':v})
+    if g=='sup': v.update(SUP)
+    assert len(v)>25,(i,len(v)); stats.append({'id':i,'q':q,'u':m['u'],'y':m['y'],'s':m['s']+(' et CIA World Factbook' if g=='sup' else ''),'l':adresse(m),'g':g,'v':v})
 ecrire('stats.json',stats)
 
 # --- Pays en 5 indices : le meilleur rang mondial de chaque pays

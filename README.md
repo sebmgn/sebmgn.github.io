@@ -17,5 +17,6 @@ Les visites sont comptées par `visites.js` avec [Abacus](https://v2.jasoncamero
 
 Les huit jeux (`a-la-louche`, `trace-la-courbe`, `plus-grand-plus-petit`, `place-la-ville`, `cinq-indices`, `la-frise`, `vrai-ou-pipeau`, `quiz-du-jour`) partagent `jeux/commun/` : le style (`jeux.css`), les outils (`jeux.js`), les dessins (`dessins.svg`), les drapeaux et les données.
 
+- « Plus grand, plus petit » compare les deux pays en dessin après chaque réponse. Les silhouettes (`silhouettes.json`) viennent de Natural Earth et se refont avec `node outils/silhouettes.mjs countries-10m.json` ; la surface dessinée suit celle de `stats.json`.
 - Ajouter une question, un événement ou une anecdote : l'écrire avec sa source dans `outils/textes.py`, puis relancer `python3 outils/donnees_jeux.py dossier-des-sources`. Les fichiers à mettre dans ce dossier sont listés en tête du script. On peut aussi modifier directement les fichiers de `jeux/commun/donnees/`.
 - Chaque chiffre affiché garde sa source. Drapeaux : [flag-icons](https://github.com/lipis/flag-icons) (MIT). Cartes et villes : [Natural Earth](https://www.naturalearthdata.com/).
