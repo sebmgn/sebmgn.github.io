@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trace la courbe</title>
+<meta name="description" content="Dessine la suite d'une courbe, puis découvre la vraie.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/jeux.css">
+<style>:root{--c:#0f766e}
+.zone{user-select:none;-webkit-user-select:none;background:var(--card);border-radius:22px;padding:8px;touch-action:none}
+.zone svg{display:block;width:100%;touch-action:none;cursor:crosshair}
+.zone svg:focus:not(:focus-visible){outline:none}
+.zone text{font:800 13px Nunito,sans-serif;fill:var(--muted)}
+.gr{stroke:var(--line)}.connu{stroke:var(--ink);stroke-width:4;fill:none}.main{stroke:var(--fort);stroke-width:5;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 9}
+.vrai{stroke:var(--ink);stroke-width:4;fill:none;stroke-linejoin:round}.trou{fill:color-mix(in oklab,var(--c) 14%,transparent)}
+@media (prefers-reduced-motion:no-preference){.vrai{stroke-dasharray:1;animation:trace 1.2s ease-out both}@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}</style>
+</head>
+<body>
+<header class="haut"><a href="../../">← Le hub</a><span id="info"></span></header>
+<main></main>
+<script src="../commun/jeux.js"></script>
+<script>
+/* Dessiner la suite d'une courbe avant de voir la vraie */
+const N=5,PAS=48;let D,joue,tour,notes;
+const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#courbe" x="150" y="8" width="340" height="215"/></svg>';
+function accueil(){const r=garde.lire('courbe',null);$('#info').textContent=r===null?'':`Record : ${r} %`;
+  ecran(`${DESSIN}<h1>Trace la courbe</h1><p class="lead">Tu vois le début d'une courbe. Dessine la suite au doigt ou à la souris, puis découvre ce qui s'est vraiment passé.</p><button class="btn" id="ok">Commencer</button>`);$('#ok').onclick=lancer}
+function lancer(){const vus=garde.lire('courbe-vus',[]);let pot=melange(D.filter(c=>!vus.includes(c.t)));if(pot.length<N)pot=[...pot,...melange(D.filter(c=>vus.includes(c.t)))];joue=pot.slice(0,N);
+  garde.ecrire('courbe-vus',[...vus.filter(t=>!joue.some(c=>c.t===t)),...joue.map(c=>c.t)].slice(-(D.length-N)));tour=0;notes=[];manche()}
+const inter=(p,x)=>{for(let i=1;i<p.length;i++)if(x<=p[i][0]){const[a,b]=[p[i-1],p[i]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1)}return p.at(-1)[1]};
+function manche(){const c=joue[tour],p=c.p,x0=p[0][0],x1=p.at(-1)[0],ys=p.map(a=>a[1]),mx=Math.max(...ys),mn=Math.min(...ys);
+  $('#info').textContent=`Courbe ${tour+1} sur ${N}`;
+  /* On laisse de la place au-dessus et au-dessous pour ne pas trahir la réponse */
+  const e=mx-mn;let y1=mx+e*.45,y0=mn<0?mn-e*.25:mn>mx*.55?mn-e*.45:0;const brut=(y1-y0)/4,m=10**Math.floor(Math.log10(brut)),pas=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=brut);y0=Math.floor(y0/pas+1e-9)*pas;y1=Math.ceil(y1/pas-1e-9)*pas;
+  const L=innerWidth<620?380:780,H=innerWidth<620?330:420,g=54,d=16,h=14,b=30,X=x=>g+(x-x0)/(x1-x0)*(L-g-d),Y=y=>h+(y1-y)/(y1-y0)*(H-h-b);
+  const debut=p.filter(a=>a[0]<=c.d);if(debut.at(-1)[0]<c.d)debut.push([c.d,inter(p,c.d)]);
+  const xs=Array.from({length:PAS+1},(_,i)=>c.d+(x1-c.d)*i/PAS),main=Array(PAS+1).fill(null);main[0]=debut.at(-1)[1];
+  const trace=l=>l.map((a,i)=>(i?'L':'M')+X(a[0]).toFixed(1)+' '+Y(a[1]).toFixed(1)).join('');
+  let gr='';for(let y=y0;y<=y1+pas/9;y+=pas){const v=Math.abs(y)<pas/1e6?0:y;gr+=`<line class="gr" x1="${g}" x2="${L-d}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${g-7}" y="${Y(y)+4}" text-anchor="end">${v.toLocaleString('fr-FR',{maximumFractionDigits:2,notation:Math.abs(y1)>=1e5?'compact':'standard'})}</text>`}
+  const an=[x0,c.d,x1].map((x,i)=>`<text x="${X(x)}" y="${H-8}" text-anchor="${['start','middle','end'][i]}">${x}</text>`).join('');
+  ecran(`${points(notes.map(n=>n>=50),tour,N)}<h2>${ech(c.t)}</h2><p class="muted" id="aide">En ${ech(c.u)}. Dessine la suite, de ${c.d} à ${x1}.</p>
+  <div class="zone"><svg viewBox="0 0 ${L} ${H}" tabindex="0" role="application" aria-label="Zone de dessin. Flèches haut et bas pour régler la hauteur, flèche droite pour avancer."><rect class="trou" x="${X(c.d)}" y="${h}" width="${X(x1)-X(c.d)}" height="${H-h-b}"/>${gr}${an}<path class="connu" d="${trace(debut)}"/><path class="main"/><circle id="bout" r="8" fill="var(--c)" cx="${X(c.d)}" cy="${Y(main[0])}"/><g id="vrai"></g></svg></div>
+  <div class="rang" id="bas"><button class="btn" id="ok" disabled>Voir la vraie courbe</button><button class="btn alt" id="eff">Effacer</button></div>`);
+  const svg=$('.zone svg');let fini=false,bas=null,cur=0;
+  const rendre=()=>{const l=xs.map((x,i)=>[x,main[i]]).filter(a=>a[1]!==null);$('.main').setAttribute('d',trace(l));const z=l.at(-1);$('#bout').setAttribute('cx',X(z[0]));$('#bout').setAttribute('cy',Y(z[1]));$('#ok').disabled=main.includes(null)};
+  const pose=(i,y)=>{y=Math.max(y0,Math.min(y1,y));i=Math.max(0,Math.min(PAS,i));
+    /* Relie au dernier point posé, même si le doigt va vite ou commence loin */
+    let j=bas??main.findLastIndex((v,k)=>v!==null&&k<=i);if(j<0)j=0;const v=main[j]??main[0],n=Math.abs(i-j);for(let k=1;k<=n;k++){const t=j+Math.sign(i-j)*k;if(t>0)main[t]=v+(y-v)*k/n}if(!n&&i>0)main[i]=y;bas=i;cur=i;rendre()};
+  const ici=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*L/r.width,y=(e.clientY-r.top)*H/r.height;pose(Math.round((x-X(c.d))/(X(x1)-X(c.d))*PAS),y1-(y-h)/(H-h-b)*(y1-y0))};
+  svg.onpointerdown=e=>{if(fini)return;svg.setPointerCapture(e.pointerId);bas=null;ici(e)};svg.onpointermove=e=>{if(!fini&&bas!==null&&svg.hasPointerCapture(e.pointerId))ici(e)};svg.onpointerup=svg.onpointercancel=()=>{bas=null};
+  svg.onkeydown=e=>{if(fini)return;const k={ArrowUp:1,ArrowDown:-1}[e.key];if(k){e.preventDefault();if(!cur)cur=1;const v=main[cur]??main[cur-1];main[cur]=Math.max(y0,Math.min(y1,v+k*(y1-y0)/40));rendre()}else if(e.key==='ArrowRight'){e.preventDefault();if(cur<PAS){const v=main[cur];cur++;main[cur]??=v;rendre()}}else if(e.key==='ArrowLeft'){e.preventDefault();cur=Math.max(1,cur-1)}};
+  $('#eff').onclick=()=>{main.fill(null,1);cur=0;rendre()};
+  $('#ok').onclick=()=>{fini=true;const vrai=xs.map(x=>inter(p,x)),ec=vrai.reduce((s,v,i)=>s+Math.abs(v-main[i]),0)/vrai.length,n=Math.max(0,Math.round(100-ec/e*220));notes.push(n);
+    const fin=p.filter(a=>a[0]>c.d);$('#vrai').innerHTML=`<path class="vrai" pathLength="1" d="${trace([debut.at(-1),...fin])}"/>`;$('#bout').remove();svg.style.cursor='default';svg.setAttribute('role','img');svg.setAttribute('aria-label',`Vraie courbe : ${nombre(p.at(-1)[1])} en ${x1}`);
+    $('#aide').innerHTML=`<b class="${n>=50?'bien':'rate'}">${n} % de ressemblance.</b> En ${x1} : ${avec(p.at(-1)[1],c.u)}. Tu avais mis ${avec(Number(main[PAS].toPrecision(3)),c.u)}.`;
+    $('#bas').outerHTML=`<div class="entre" style="display:grid;gap:12px"><p>${ech(c.n)}</p>${source(c.s,c.l)}<button class="btn" id="su">${tour+1<N?'Courbe suivante':'Voir le résultat'}</button></div>`;$('#su').onclick=()=>{tour++;tour<N?manche():fin_()}}}
+function fin_(){const s=Math.round(notes.reduce((a,b)=>a+b)/N),[r,n]=record('courbe',s);$('#info').textContent=`Record : ${r} %`;
+  ecran(`<h2>${n?'Nouveau record !':'Partie terminée'}</h2><p class="score">${s} %</p><p class="lead">de ressemblance en moyenne.</p><div class="carte">${joue.map((c,i)=>`<div class="rang" style="justify-content:space-between;flex-wrap:nowrap;padding:5px 0"><span>${ech(c.t)}</span><b>${notes[i]} %</b></div>`).join('')}</div><button class="btn" id="re">Rejouer avec d'autres courbes</button>`);$('#re').onclick=lancer}
+donnees('courbes').then(([d])=>{D=d;accueil()});
+</script>
+<script src="/visites.js" data-site="trace-la-courbe" defer></script>
+</body>
+</html>

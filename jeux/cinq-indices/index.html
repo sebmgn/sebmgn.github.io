@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le pays en 5 indices</title>
+<meta name="description" content="Devine le pays avec le moins d’indices possible.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/jeux.css">
+<style>:root{--c:#6d28d9}
+.indices{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.indices li{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:13px 16px;min-height:62px}
+.indices li>b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:400 19px 'Lilita One',sans-serif}
+.indices small{display:block;color:var(--muted);font-size:14px}.indices .vide{background:none;box-shadow:inset 0 0 0 2px var(--line);color:var(--muted)}.indices .vide>b{background:var(--line);color:var(--ink)}
+form{position:relative;display:flex;gap:10px}form input{flex:1;min-height:56px;border-radius:18px;border:3px solid var(--line);background:var(--card);padding:6px 16px;font-size:18px}
+.sug{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:var(--card);border-radius:18px;box-shadow:0 0 0 2px var(--line),0 8px 24px #0003;padding:6px;display:grid;z-index:3}
+.sug button{min-height:46px;text-align:left;border:0;background:none;border-radius:12px;padding:6px 12px;font-weight:800}.sug .la{background:var(--line)}</style>
+</head>
+<body>
+<header class="haut"><a href="../../">← Le hub</a><span id="info"></span></header>
+<main></main>
+<script src="../commun/jeux.js"></script>
+<script>
+/* Cinq indices, du plus dur au plus facile */
+const N=5;let P,joue,tour,notes,vus;
+const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#loupe" x="150" y="8" width="340" height="215"/></svg>';
+const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+function accueil(){const r=garde.lire('indices',null);$('#info').textContent=r===null?'':`Record : ${r} sur ${N*5}`;ecran(`${DESSIN}<h1>Le pays en 5 indices</h1><p class="lead">Une statistique, un plat, un voisin, un drapeau, une capitale. Trouve le pays le plus tôt possible : 5 points au premier indice, 1 point au dernier.</p><button class="btn" id="ok">Commencer</button>`);$('#ok').onclick=lancer}
+function lancer(){const deja=garde.lire('indices-vus',[]),tous=Object.keys(P).filter(k=>P[k].p),l=melange(tous.filter(k=>!deja.includes(k)));joue=l.slice(0,N);garde.ecrire('indices-vus',[...deja,...joue].slice(-(tous.length-20)));tour=0;notes=[];manche()}
+function indices(k){const p=P[k],s=auSort(p.s);return[['Statistique',ech(s[0][0].toUpperCase()+s[0].slice(1)),s[1]],['À table',`On y mange ${ech(p.p)}`],p.v.length?['Voisin',`Un pays voisin : ${ech(P[auSort(p.v)].n)}`]:['Voisin',`Aucune frontière terrestre. Région : ${ech(p.r)}`],['Drapeau',drapeau(k,96)],['Capitale',`Sa capitale est ${ech(p.c)}`]]}
+function manche(){const k=joue[tour],I=indices(k);let vu=1,rates=[];$('#info').textContent=`${pts(notes.reduce((a,b)=>a+b,0))}`;
+  ecran(`${points(notes.map(n=>n>0),tour,N)}<h2>Quel est ce pays ?</h2><ol class="indices"></ol><div id="bas"><p id="msg" role="status" class="rate"></p><form autocomplete="off"><div class="sug" hidden></div><input aria-label="Nom du pays" placeholder="Écris un pays" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="btn">Valider</button></form><button class="btn alt" id="su" style="margin-top:10px;width:100%">Indice suivant</button></div>`);
+  const liste=()=>{$('.indices').innerHTML=I.map((x,i)=>i<vu?`<li class="${i===vu-1?'entre':''}"><b>${5-i}</b><span><small>${x[0]}${x[2]?' · '+ech(x[2]):''}</small>${x[1]}</span></li>`:`<li class="vide"><b>${5-i}</b><span>${x[0]}</span></li>`).join('');$('#su').textContent=vu<5?`Indice suivant : ${I[vu][0].toLowerCase()}`:'Donner ma langue au chat'};liste();
+  const champ=$('form input'),sug=$('.sug');let props=[];
+  const cherche=()=>{const q=plat(champ.value);props=q?Object.keys(P).filter(x=>!rates.includes(x)&&plat(P[x].n).includes(q)).sort((a,b)=>plat(P[a].n).indexOf(q)-plat(P[b].n).indexOf(q)||P[a].n.localeCompare(P[b].n,'fr')).slice(0,5):[];sug.hidden=!props.length;sug.innerHTML=props.map((x,i)=>`<button type="button" class="${i?'':'la'}" data-k="${x}">${ech(P[x].n)}</button>`).join('')};
+  champ.oninput=()=>{$('#msg').textContent='';cherche()};
+  const suite=()=>{if(vu<5){vu++;liste()}else fini(0)};
+  const tente=x=>{if(x===k)return fini(6-vu);rates.push(x);champ.value='';cherche();$('#msg').textContent=`Ce n'est pas ${P[x].n}.`;suite()};
+  sug.onclick=e=>{const b=e.target.closest('button');if(b)tente(b.dataset.k)};
+  $('form').onsubmit=e=>{e.preventDefault();const q=plat(champ.value),x=props.find(y=>plat(P[y].n)===q)||props[0];if(x)tente(x);else $('#msg').textContent=q?'Je ne connais pas ce pays.':'Écris un nom de pays.'};
+  $('#su').onclick=()=>{$('#msg').textContent='';suite()};
+  function fini(n){vu=5;notes.push(n);liste();$('#info').textContent=`${pts(notes.reduce((a,b)=>a+b,0))}`;$('#bas').innerHTML=`<div class="entre" style="display:grid;gap:12px"><h2 class="${n?'bien':'rate'}" style="font-weight:400">${ech(P[k].n)}${n?` : +${n} point${n>1?'s':''}`:''}</h2><button class="btn" id="ok">${tour+1<N?'Pays suivant':'Voir le résultat'}</button></div>`;$('#ok').focus({preventScroll:true});$('#ok').scrollIntoView({block:'nearest'});$('#ok').onclick=()=>{tour++;tour<N?manche():fin()}}}
+function fin(){const s=notes.reduce((a,b)=>a+b,0),[r,n]=record('indices',s);$('#info').textContent=`Record : ${r} sur ${N*5}`;ecran(`<h2>${n?'Nouveau record !':'Partie terminée'}</h2><p class="score">${s}</p><p class="lead">points sur ${N*5}.</p><div class="carte">${joue.map((k,i)=>`<div class="rang" style="flex-wrap:nowrap;padding:6px 0">${drapeau(k,40)}<span style="flex:1">${ech(P[k].n)}</span><b>${notes[i]}</b></div>`).join('')}</div><button class="btn" id="re">Rejouer</button>${source('Plats : Wikipédia','https://en.wikipedia.org/wiki/National_dish')}`);$('#re').onclick=lancer}
+donnees('pays').then(([p])=>{P=p;accueil()});
+</script>
+<script src="/visites.js" data-site="cinq-indices" defer></script>
+</body>
+</html>

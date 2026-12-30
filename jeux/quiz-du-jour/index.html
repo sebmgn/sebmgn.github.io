@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le quiz du jour</title>
+<meta name="description" content="Dix questions par jour, les mêmes pour tout le monde.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/jeux.css">
+<style>:root{--c:#15803d}
+.rep{display:grid;gap:10px}.rep.g{grid-template-columns:1fr 1fr}
+.rep button{min-height:60px;padding:12px 18px;border-radius:18px;border:4px solid transparent;background:var(--card);font-weight:800;font-size:18px;text-align:left;line-height:1.3}
+@media (hover:hover){.rep button:not(:disabled):hover{border-color:var(--c)}}.rep button:disabled{cursor:default;color:inherit}.rep .b{border-color:var(--ok)}.rep .m{border-color:var(--ko)}
+.grand{width:min(230px,60%);height:auto}.grille{font-size:26px;letter-spacing:2px;overflow-wrap:anywhere}</style>
+</head>
+<body>
+<header class="haut"><a href="../../">← Le hub</a><span id="info"></span></header>
+<main></main>
+<script src="../commun/jeux.js"></script>
+<script>
+/* Dix questions tirées des données des autres jeux. La date sert de graine : tout le monde a les mêmes. */
+const N=10;let S,P,E,C,A,Q,tour,res,jour;
+const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#calendrier" x="150" y="8" width="340" height="215"/></svg>';
+const auj=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const joli=j=>new Date(j+'T12:00Z').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}),veille=j=>new Date(Date.parse(j+'T12:00Z')-864e5).toISOString().slice(0,10);
+function fabrique(g){const r=graine(g),con=Object.keys(P).filter(k=>P[k].p),pris=new Set,un=()=>{let k;do k=auSort(con,r);while(pris.has(k));pris.add(k);return k};
+  /* Mauvaises réponses prises dans la même région quand c'est possible */
+  const voisins=k=>{const m=melange(con.filter(x=>x!==k&&P[x].r===P[k].r),r),a=melange(con.filter(x=>x!==k&&P[x].r!==P[k].r),r);return[...m,...a].slice(0,3)};
+  const drap=()=>{const k=un();return{q:'À quel pays appartient ce drapeau ?',h:drapeau(k,230).replace('class="drapeau"','class="drapeau grand"'),b:P[k].n,m:voisins(k).map(x=>P[x].n)}};
+  const capi=()=>{let k;do k=un();while(P[k].c===P[k].n);return{q:`Quelle est la capitale de ce pays : ${P[k].n} ?`,b:P[k].c,m:voisins(k).map(x=>P[x].c),g:1}};
+  const themes=melange(S,r);
+  const comp=()=>{for(;;){const s=themes.pop(),l=Object.entries(s.v).sort((a,b)=>b[1]-a[1]),i=Math.floor(r()*Math.min(25,l.length*.4)),b=l[i],m=melange(l.slice(i+1).filter(x=>x[1]<b[1]*.85&&x[1]>b[1]*.05),r).slice(0,3);if(m.length===3)return{q:s.q,b:P[b[0]].n,m:m.map(x=>P[x[0]].n),n:[b,...m].map(x=>`${P[x[0]].n} : ${avec(x[1],s.u)}`).join('. ')+'.',s:[`${s.s}, ${s.y}`,s.l],g:1}}};
+  const evs=melange(E,r),date=()=>{const e=evs.pop(),d=e[0]<1800?[25,60,110,160]:e[0]<1950?[8,15,27,40]:[4,7,11,16],max=+jour.slice(0,4);let m;do m=melange(d,r).slice(0,3).map(x=>e[0]+(r()<.5?-x:x));while(m.some(x=>x>max));return{q:`En quelle année ? ${e[1]}`,b:String(e[0]),m:m.map(String),s:['Wikipédia',e[2]],tri:1,g:1}};
+  const chs=melange(C,r),chif=()=>{const c=chs.pop(),k=Math.floor(r()*4),f=v=>Number(v.toPrecision(2)),b=avec(f(c.v),c.u),ex=avec(c.v,c.u);return{q:c.q,b,m:[0,1,2,3].filter(i=>i!==k).map(i=>avec(c.v<30?f(c.v*2.2**(i-k)):f(c.v*3.2**(i-k)),c.u)),ordre:k,n:[ex!==b?`Chiffre précis : ${ex}.`:'',c.n].filter(Boolean).join(' '),s:[c.s,c.l]}};
+  const pip=()=>{const f=auSort(A.faux,r),v=melange(A.vrai,r).slice(0,2);return{q:'Laquelle de ces anecdotes est fausse ?',b:f[0],m:v.map(x=>x[0]),n:f[1],s:['Wikipédia',f[2]]}};
+  return[drap(),comp(),date(),chif(),capi(),pip(),comp(),drap(),date(),chif()].map(q=>{let l=q.m.slice();if(q.ordre!==undefined)l.splice(q.ordre,0,q.b);else{l.push(q.b);l=q.tri?l.sort((a,b)=>a-b):melange(l,r)}return{...q,l}})}
+function accueil(){jour=auj();const f=garde.lire('quiz',{});$('#info').textContent=f.serie>1&&(f.jour===jour||f.jour===veille(jour))?`${f.serie} jours de suite`:'';
+  if(f.jour===jour)return bilan(f.res,true);
+  ecran(`${DESSIN}<h1>Le quiz du jour</h1><p class="lead">${joli(jour)}. Dix questions, les mêmes pour tout le monde. Tu as un seul essai, puis tu peux envoyer ton score à tes amis.</p><button class="btn" id="ok">Jouer le quiz du jour</button><button class="btn alt" id="en">M'entraîner</button>`);
+  $('#ok').onclick=()=>lancer(true);$('#en').onclick=()=>lancer(false)}
+let vrai;function lancer(v){vrai=v;jour=auj();Q=fabrique(v?jour:String(Math.random()));tour=0;res=[];manche()}
+function manche(){const q=Q[tour];$('#info').textContent=vrai?joli(jour):'Entraînement';
+  ecran(`${points(res,tour,N)}<h2>${ech(q.q)}</h2>${q.h||''}<div class="rep ${q.g?'g':''}">${q.l.map((x,i)=>`<button data-i="${i}">${ech(x)}</button>`).join('')}</div><div id="suite"></div>`);
+  $$('.rep button').forEach(b=>b.onclick=()=>{const ok=q.l[b.dataset.i]===q.b;res.push(ok);$$('.rep button').forEach((x,i)=>{x.disabled=true;if(q.l[i]===q.b)x.classList.add('b')});if(!ok)b.classList.add('m');
+    if(vrai&&res.length===N){const f=garde.lire('quiz',{});garde.ecrire('quiz',{jour,res,serie:f.jour===veille(jour)?(f.serie||0)+1:1})}
+    $('.points').outerHTML=points(res,tour,N);$('#suite').innerHTML=`<div class="entre" style="display:grid;gap:12px"><p class="${ok?'bien':'rate'}">${ok?'Bonne réponse !':`Raté. C'était : ${ech(q.b)}${/[.?!]$/.test(q.b)?'':'.'}`}</p>${q.n?`<p>${ech(q.n)}</p>`:''}${q.s?source(...q.s):''}<button class="btn" id="ok">${tour+1<N?'Question suivante':'Voir mon score'}</button></div>`;
+    $('#ok').onclick=()=>{tour++;tour<N?manche():bilan(res,vrai)};$('#ok').focus({preventScroll:true});$('#ok').scrollIntoView({block:'nearest'})})}
+function bilan(r,j){const s=r.filter(Boolean).length,g=r.map(x=>x?'🟩':'🟥').join(''),f=garde.lire('quiz',{});$('#info').textContent=j&&f.serie>1?`${f.serie} jours de suite`:'';
+  ecran(`<h2>${j?`Quiz du ${joli(jour)}`:'Entraînement terminé'}</h2><p class="score">${s}<span style="font-size:.5em"> / ${N}</span></p><p class="grille" aria-hidden="true">${g}</p>${j?`<p class="lead">Un nouveau quiz arrive demain.</p><button class="btn" id="pa">Partager mon score</button>`:''}<button class="btn ${j?'alt':''}" id="en">${j?"M'entraîner avec d'autres questions":'Encore dix questions'}</button>${j?'':'<button class="btn alt" id="ac">Retour au quiz du jour</button>'}`);
+  if(j)$('#pa').onclick=e=>partager(`Quiz du jour, ${joli(jour)} : ${s}/${N}\n${g}\nhttps://sebmgn.github.io/jeux/quiz-du-jour/`,e.currentTarget);else $('#ac').onclick=accueil;$('#en').onclick=()=>lancer(false)}
+donnees('stats','pays','evenements','chiffres','anecdotes').then(d=>{[S,P,E,C,A]=d;accueil()});
+</script>
+<script src="/visites.js" data-site="quiz-du-jour" defer></script>
+</body>
+</html>
