@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>À la louche</title>
+<meta name="description" content="Donne une fourchette : plus elle est serrée et juste, plus tu gagnes.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/jeux.css">
+<style>:root{--c:#c2410c}
+.val{display:flex;justify-content:space-between;gap:12px;align-items:end}
+.val div:last-child{text-align:right}.val b{display:block;font:400 clamp(22px,6vw,34px)/1.1 'Lilita One',sans-serif}
+.piste{position:relative;height:56px}
+.piste::before,.piste i{content:"";position:absolute;top:22px;height:12px;border-radius:9px}
+.piste::before{left:0;right:0;background:var(--line)}.piste i{background:var(--c)}
+.piste input{position:absolute;inset:0;width:100%;height:56px;margin:0;appearance:none;-webkit-appearance:none;background:none;pointer-events:none}
+.piste input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:40px;height:40px;border-radius:50%;background:var(--c);border:5px solid var(--card);box-shadow:0 1px 6px #0006;cursor:grab}
+.piste input::-moz-range-thumb{pointer-events:auto;width:30px;height:30px;border-radius:50%;background:var(--c);border:5px solid var(--card);box-shadow:0 1px 6px #0006;cursor:grab}
+.piste input::-webkit-slider-runnable-track{background:none}
+.res{display:grid;gap:14px}.res .l{display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.res .b{grid-column:1/-1;position:relative;height:16px;border-radius:9px;background:var(--line)}.res .b i{position:absolute;top:0;bottom:0;min-width:6px;border-radius:9px;background:var(--ko)}.res .b i.ok{background:var(--ok)}
+.res .b u{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:var(--ink);border-radius:4px}
+.noms{display:grid;gap:10px}.noms label{display:flex;gap:8px}.noms input{flex:1;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-size:17px}
+ol.podium{margin:0;list-style:none;display:grid;gap:8px}ol.podium li{display:flex;justify-content:space-between;font-size:20px}ol.podium li:first-child{color:var(--fort);font-weight:800}</style>
+</head>
+<body>
+<header class="haut"><a href="../../">← Le hub</a><span id="info"></span></header>
+<main></main>
+<script src="../commun/jeux.js"></script>
+<script>
+/* Estimer une fourchette : plus elle est serrée et juste, plus elle rapporte */
+const N=8,LARG=5;let D,J,joue,tour,q,prises;
+const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#louche" x="150" y="8" width="340" height="215"/></svg>';
+const deux=v=>v<=0?0:Number(v.toPrecision(2)),val=x=>deux(10**x);
+function accueil(){const r=garde.lire('louche',null);$('#info').textContent=r===null?'':`Record : ${r}`;
+  ecran(`${DESSIN}<h1>À la louche</h1><p class="lead">Combien de boulangeries en France ? De rivets sur la tour Eiffel ? Donne une fourchette. Si la réponse est dedans, tu marques, et plus elle est serrée, plus tu gagnes.</p>
+  <div class="choix"><button class="btn" id="solo">Jouer seul</button><button class="btn alt" id="multi">Jouer à plusieurs</button></div>`);
+  $('#solo').onclick=()=>lancer(['Toi']);$('#multi').onclick=()=>noms(garde.lire('louche-noms',['','']))}
+function noms(l){ecran(`<h2>Qui joue ?</h2><p class="muted">De 2 à 6 joueurs. On se passe le téléphone, sans regarder la réponse des autres.</p>
+  <form class="noms">${l.map((n,i)=>`<label><input maxlength="14" aria-label="Joueur ${i+1}" placeholder="Joueur ${i+1}" value="${ech(n)}">${l.length>2?`<button type="button" class="btn alt" data-r="${i}" aria-label="Retirer le joueur ${i+1}">✕</button>`:''}</label>`).join('')}
+  <div class="rang">${l.length<6?'<button type="button" class="btn alt" id="plus">Ajouter un joueur</button>':''}<button class="btn">C'est parti</button></div></form>`);
+  const lire=()=>$$('.noms input').map(i=>i.value.trim());
+  if($('#plus'))$('#plus').onclick=()=>noms([...lire(),'']);$$('[data-r]').forEach(b=>b.onclick=()=>noms(lire().filter((_,i)=>i!=b.dataset.r)));
+  $('form').onsubmit=e=>{e.preventDefault();const n=lire().map((x,i)=>x||`Joueur ${i+1}`);garde.ecrire('louche-noms',lire());lancer(n)}}
+function lancer(n){J=n.map(x=>({n:x,s:0,r:[]}));
+  /* On évite les questions vues récemment */
+  const vus=garde.lire('louche-vus',[]);let pot=melange(D.filter(x=>!vus.includes(x.q)));if(pot.length<N)pot=melange(D);joue=pot.slice(0,N);
+  garde.ecrire('louche-vus',[...(pot.length<N?[]:vus),...joue.map(x=>x.q)].slice(-(D.length-N)));tour=0;question()}
+function question(){q=joue[tour];const L=Math.log10(q.v);q.bas=Math.max(0,L-LARG*(.25+Math.random()*.5));prises=[];passe()}
+function passe(){const j=J[prises.length];if(!j)return reponse();if(J.length===1)return saisie(j);
+  ecran(`${points([],tour,N)}<h2>Au tour de ${ech(j.n)}</h2><p class="muted">Passe-lui le téléphone.</p><button class="btn" id="ok">Voir la question</button>`);$('#ok').onclick=()=>saisie(j)}
+function saisie(j){$('#info').textContent=J.length>1?j.n:`${pts(J[0].s)}`;let a=q.bas+LARG*.3,b=q.bas+LARG*.7;
+  ecran(`${points(J.length>1?[]:J[0].r,tour,N)}<h2>${ech(q.q)}</h2><div class="carte"><div class="val"><div>Au moins<b id="va"></b></div><div>Au plus<b id="vb"></b></div></div>
+  <div class="piste"><i></i><input type="range" id="a" aria-label="Au moins" min="0" max="1" step=".002"><input type="range" id="b" aria-label="Au plus" min="0" max="1" step=".002"></div>
+  <p class="petit muted" id="gain"></p></div><button class="btn" id="ok">Valider ma fourchette</button>`);
+  const A=$('#a'),B=$('#b'),x=v=>(v-q.bas)/LARG;A.value=x(a);B.value=x(b);
+  const maj=e=>{let u=+A.value,v=+B.value;if(u>v){if(e?.target===A)B.value=v=u;else A.value=u=v}a=q.bas+u*LARG;b=q.bas+v*LARG;
+    $('#va').textContent=avec(val(a),q.u);$('#vb').textContent=avec(val(b),q.u);A.setAttribute('aria-valuetext',avec(val(a),q.u));B.setAttribute('aria-valuetext',avec(val(b),q.u));
+    const i=$('.piste i');i.style.left=`calc(20px + (100% - 40px)*${u})`;i.style.width=`calc((100% - 40px)*${v-u})`;
+    A.style.zIndex=u>.5?2:1;B.style.zIndex=u>.5?1:2;$('#gain').textContent=`Si tu as juste : ${gain(val(a),val(b))} points`};
+  A.oninput=B.oninput=maj;maj();$('#ok').onclick=()=>{prises.push([val(a),val(b)]);passe()}}
+/* 100 points pour une valeur exacte, 10 au minimum quand la réponse est dedans */
+const gain=(a,b)=>Math.max(10,Math.round(100-60*Math.log10(Math.max(1,b/Math.max(a,1e-9)))));
+function reponse(){const pos=v=>Math.max(0,Math.min(100,(Math.log10(Math.max(v,1e-9))-q.bas)/LARG*100));
+  /* Les bornes sont arrondies à deux chiffres : la réponse l'est aussi pour juger */
+  const L=J.map((j,i)=>{const[a,b]=prises[i],ok=(q.v>=a||deux(q.v)>=a)&&(q.v<=b||deux(q.v)<=b),g=ok?gain(a,b):0;j.s+=g;j.r.push(ok);return{j,a,b,ok,g}});
+  if(J.length===1)$('#info').textContent=`${pts(J[0].s)}`;else $('#info').textContent='';
+  ecran(`${points(J.length>1?[]:J[0].r,tour,N)}<p class="muted">${ech(q.q)}</p><h2 data-focus>${avec(q.v,q.u)}</h2>
+  <div class="carte res">${L.map(x=>`<div class="l"><span>${J.length>1?ech(x.j.n)+' : ':'Ta fourchette : '}${nombre(x.a)} à ${nombre(x.b)}</span><b class="${x.ok?'bien':'rate'}">${x.ok?'+'+x.g:'À côté'}</b><div class="b"><i class="${x.ok?'ok':''}" style="left:${pos(x.a)}%;width:${pos(x.b)-pos(x.a)}%"></i><u style="left:${pos(q.v)}%"></u></div></div>`).join('')}</div>
+  ${q.n?`<p>${ech(q.n)}</p>`:''}${source(q.s,q.l)}<button class="btn" id="ok">${tour+1<N?'Question suivante':'Voir le résultat'}</button>`);
+  $('#ok').onclick=()=>{tour++;tour<N?question():fin()}}
+function fin(){if(J.length>1){const p=[...J].sort((a,b)=>b.s-a.s),v=p.filter(x=>x.s===p[0].s);ecran(`${DESSIN}<h1>${v.length>1?'Égalité !':ech(p[0].n)+' gagne !'}</h1><ol class="carte podium">${p.map(j=>`<li><span>${ech(j.n)}</span><span>${pts(j.s)}</span></li>`).join('')}</ol><div class="choix"><button class="btn" id="re">Revanche</button><button class="btn alt" id="ac">Changer de joueurs</button></div>`);$('#re').onclick=()=>lancer(J.map(j=>j.n));$('#ac').onclick=()=>noms(J.map(j=>j.n));return}
+  const[r,n]=record('louche',J[0].s),k=J[0].r.filter(Boolean).length;$('#info').textContent=`Record : ${r}`;
+  ecran(`<h2>${n?'Nouveau record !':'Partie terminée'}</h2><p class="score">${J[0].s}</p><p class="lead">points sur ${N*100}. ${k} bonne${k>1?'s':''} fourchette${k>1?'s':''} sur ${N}.</p><div class="choix"><button class="btn" id="re">Rejouer</button><button class="btn alt" id="ac">Jouer à plusieurs</button></div>`);
+  $('#re').onclick=()=>lancer(['Toi']);$('#ac').onclick=()=>noms(garde.lire('louche-noms',['','']))}
+donnees('chiffres').then(([d])=>{D=d;accueil()});
+</script>
+<script src="/visites.js" data-site="a-la-louche" defer></script>
+</body>
+</html>

@@ -41,7 +41,6 @@ h1{font-size:clamp(46px,11vw,84px);line-height:1;text-wrap:balance}
 .choix :focus-visible+span{outline:3px solid #ff7a45;outline-offset:2px}
 h2{font-size:32px;line-height:1.1;margin:36px 0 14px}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
-@media (min-width:660px){.deux{grid-template-columns:1fr 1fr}}
 .site{display:flex;flex-direction:column;border-radius:24px;background:var(--card);color:inherit;text-decoration:none;overflow:hidden;transition:transform .16s}
 .site>svg{display:block;width:100%;aspect-ratio:320/170;background:var(--c)}
 .site:hover{transform:translateY(-4px)}.site:active{transform:translateY(1px)}
@@ -56,6 +55,8 @@ h2{font-size:32px;line-height:1.1;margin:36px 0 14px}
 .visites{font-size:15px;color:var(--muted)}
 .visites b{color:var(--ink);font-weight:800}
 footer{padding:40px 0 48px;font-size:14px;color:var(--muted)}
+/* Sur téléphone, le dessin passe à gauche pour garder une page courte */
+@media (max-width:640px){.grille{gap:12px}.site{flex-direction:row}.site>svg{width:36%;aspect-ratio:auto;flex:none}.txt{padding:13px 14px}.site h3{font-size:21px}.site p{font-size:15px;line-height:1.35}.infos{padding-top:4px;gap:2px 12px}.joueurs,.visites{font-size:14px}.joueurs svg{height:16px}}
 @media (max-width:560px){.choix{width:100%}.choix label{flex:1}.choix span{justify-content:center;padding:0 6px;font-size:14px}}
 @media (prefers-reduced-motion:no-preference){
 .flotte{animation:flotte 5s ease-in-out infinite alternate}
@@ -147,8 +148,62 @@ footer{padding:40px 0 48px;font-size:14px;color:var(--muted)}
 </div>
 
 <!-- Une carte par site. data-site = identifiant du compteur de visites : ne pas le changer si le site change de nom. -->
-<h2>Jeux</h2>
-<div class="grille deux">
+<h2>Culture générale</h2>
+<div class="grille">
+<a class="site" style="--c:#15803d" data-site="quiz-du-jour" href="jeux/quiz-du-jour/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><use href="jeux/commun/dessins.svg#calendrier" x="32" y="6" width="256" height="160"/></svg>
+<div class="txt"><h3>Le quiz du jour</h3><p>Dix questions, les mêmes pour tout le monde, et un score à envoyer aux amis.</p>
+<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
+
+<a class="site" style="--c:#92400e" data-site="la-frise" href="jeux/la-frise/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><use href="jeux/commun/dessins.svg#frise" x="32" y="6" width="256" height="160"/></svg>
+<div class="txt"><h3>La frise</h3><p>Place les événements dans l'ordre. Plus tu avances, plus c'est serré.</p>
+<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
+
+<a class="site" style="--c:#be185d" data-site="vrai-ou-pipeau" href="jeux/vrai-ou-pipeau/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><use href="jeux/commun/dessins.svg#pipeau" x="32" y="6" width="256" height="160"/></svg>
+<div class="txt"><h3>Vrai ou pipeau</h3><p>Trois anecdotes, une seule est fausse. Démasque-la.</p>
+<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
+</div>
+
+<h2>Chiffres</h2>
+<div class="grille">
+<a class="site" style="--c:#c2410c" data-site="a-la-louche" href="jeux/a-la-louche/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><use href="jeux/commun/dessins.svg#louche" x="32" y="6" width="256" height="160"/></svg>
+<div class="txt"><h3>À la louche</h3><p>Donne une fourchette. Plus elle est serrée et juste, plus tu gagnes.</p>
+<div class="infos"><span class="joueurs plusieurs"><svg viewBox="0 0 46 20" aria-hidden="true"><use href="#trois"/></svg>Seul ou à plusieurs</span><span class="visites"></span></div></div></a>
+
+<a class="site" style="--c:#0f766e" data-site="trace-la-courbe" href="jeux/trace-la-courbe/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><use href="jeux/commun/dessins.svg#courbe" x="32" y="6" width="256" height="160"/></svg>
+<div class="txt"><h3>Trace la courbe</h3><p>Dessine la suite d'une courbe, puis découvre la vraie.</p>
+<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
+
+<a class="site" style="--c:#1d4ed8" data-site="plus-grand-plus-petit" href="jeux/plus-grand-plus-petit/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><use href="jeux/commun/dessins.svg#balance" x="32" y="6" width="256" height="160"/></svg>
+<div class="txt"><h3>Plus grand, plus petit</h3><p>Deux pays, un seul bon choix. Une erreur et la série s'arrête.</p>
+<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
+</div>
+
+<h2>Géographie</h2>
+<div class="grille">
+<a class="site" style="--c:#1a2566" data-site="globe" href="jeux/globe/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><g fill="#fff"><circle cx="34" cy="36" r="2.500"/><circle cx="70" cy="112" r="2"/><circle cx="52" cy="74" r="1.500"/><circle cx="262" cy="128" r="2"/><circle cx="250" cy="24" r="1.500"/><circle cx="24" cy="140" r="1.500"/></g><use href="#globe" x="80" y="14" width="160" height="160"/><text x="272" y="110" font-family="Lilita One,sans-serif" font-size="72" fill="#ffcf4d" text-anchor="middle">?</text></svg>
+<div class="txt"><h3>Globe Mystère</h3><p>La Terre est coloriée, mais par quoi ? 425 cartes, 13 thèmes.</p>
+<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
+
+<a class="site" style="--c:#be123c" data-site="place-la-ville" href="jeux/place-la-ville/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><use href="jeux/commun/dessins.svg#punaise" x="32" y="6" width="256" height="160"/></svg>
+<div class="txt"><h3>Place la ville</h3><p>Une ville, une carte sans aucun nom : vise le plus près possible.</p>
+<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
+
+<a class="site" style="--c:#6d28d9" data-site="cinq-indices" href="jeux/cinq-indices/" target="_blank" rel="noopener">
+<svg viewBox="0 0 320 170" aria-hidden="true"><use href="jeux/commun/dessins.svg#loupe" x="32" y="6" width="256" height="160"/></svg>
+<div class="txt"><h3>Le pays en 5 indices</h3><p>Une statistique, un plat, un voisin, un drapeau, une capitale.</p>
+<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
+</div>
+
+<h2>Entre amis, lettres et nature</h2>
+<div class="grille">
 <a class="site" style="--c:#ff5d4f" data-site="undercover" href="jeux/undercover/" target="_blank" rel="noopener">
 <svg viewBox="0 0 320 170" aria-hidden="true"><circle cx="160" cy="190" r="150" fill="#ff8574"/><use href="#agents" x="25" y="46" width="270" height="124.600"/></svg>
 <div class="txt"><h3>Undercover</h3><p>Un mot, des amis, un ou deux infiltrés. Un seul téléphone qu'on se passe.</p>
@@ -160,11 +215,6 @@ footer{padding:40px 0 48px;font-size:14px;color:var(--muted)}
 <rect x="39" y="18" width="46" height="46" rx="9" fill="#fff"/><text x="62" y="52" fill="#12805f">P</text><rect x="88" y="18" width="46" height="46" rx="9" fill="#ffb224"/><text x="111" y="52" fill="#14213d">L</text><rect x="137" y="18" width="46" height="46" rx="9" fill="#fff"/><text x="160" y="52" fill="#12805f">A</text><rect x="186" y="18" width="46" height="46" rx="9" fill="#fff"/><text x="209" y="52" fill="#12805f">G</text><rect x="235" y="18" width="46" height="46" rx="9" fill="#084d39"/><text x="258" y="52" fill="#fff">E</text>
 <rect x="39" y="67" width="46" height="46" rx="9" fill="#084d39"/><text x="62" y="101" fill="#fff">L</text><rect x="88" y="67" width="46" height="46" rx="9" fill="#084d39"/><text x="111" y="101" fill="#fff">I</text><rect x="137" y="67" width="46" height="46" rx="9" fill="#fff"/><text x="160" y="101" fill="#12805f">V</text><rect x="186" y="67" width="46" height="46" rx="9" fill="#084d39"/><text x="209" y="101" fill="#fff">R</text><rect x="235" y="67" width="46" height="46" rx="9" fill="#084d39"/><text x="258" y="101" fill="#fff">E</text></svg>
 <div class="txt"><h3>Mot Caché</h3><p>Trouve le mot en six essais, de 4 à 8 lettres, parties illimitées.</p>
-<div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
-
-<a class="site" style="--c:#1a2566" data-site="globe" href="jeux/globe/" target="_blank" rel="noopener">
-<svg viewBox="0 0 320 170" aria-hidden="true"><g fill="#fff"><circle cx="34" cy="36" r="2.500"/><circle cx="70" cy="112" r="2"/><circle cx="52" cy="74" r="1.500"/><circle cx="262" cy="128" r="2"/><circle cx="250" cy="24" r="1.500"/><circle cx="24" cy="140" r="1.500"/></g><use href="#globe" x="80" y="14" width="160" height="160"/><text x="272" y="110" font-family="Lilita One,sans-serif" font-size="72" fill="#ffcf4d" text-anchor="middle">?</text></svg>
-<div class="txt"><h3>Globe Mystère</h3><p>La Terre est coloriée, mais par quoi ? 425 cartes, 13 thèmes.</p>
 <div class="infos"><span class="joueurs"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#un"/></svg>Seul</span><span class="visites"></span></div></div></a>
 
 <a class="site" style="--c:#c5ecb4" data-site="arbres" href="https://sebmgn.github.io/arbres-de-chez-moi/" target="_blank" rel="noopener">

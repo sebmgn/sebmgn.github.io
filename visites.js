@@ -35,7 +35,10 @@ function compter(site){
 async function lire(site,periode){
   const cle=cles(site)[periode],garde=lireLocal('visites:'+cle);
   if(garde&&Date.now()-garde.t<FRAIS)return garde.n;
-  const r=await appel('get',cle,{signal:AbortSignal.timeout(8000)});
+  const demande=()=>appel('get',cle,{signal:AbortSignal.timeout(8000)});
+  let r=await demande();
+  /* Le service accepte 30 demandes par 10 secondes : au-delà, on patiente et on redemande une fois */
+  if(r.status===429){await new Promise(f=>setTimeout(f,10500));r=await demande()}
   if(!r.ok&&r.status!==404)throw new Error('compteur '+r.status);
   const n=r.status===404?0:Number((await r.json()).value);
   if(!Number.isFinite(n))throw new Error('compteur illisible');

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La frise</title>
+<meta name="description" content="Place les événements dans le bon ordre, trois erreurs maximum.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/jeux.css">
+<style>:root{--c:#92400e}
+.main-carte{position:sticky;top:8px;z-index:2;background:var(--c);color:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 20px #0004}.main-carte p{font-size:15px;opacity:.95}
+.vies{letter-spacing:3px}
+.frise{list-style:none;margin:0;padding:0 0 0 26px;position:relative;display:grid;gap:8px}.frise::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:6px;border-radius:6px;background:var(--line)}
+.frise .e{position:relative;background:var(--card);border-radius:16px;padding:11px 15px;display:flex;gap:14px;align-items:baseline}.frise .e::before{content:"";position:absolute;left:-24px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px var(--bg)}
+.frise .e b{font:400 22px 'Lilita One',sans-serif;color:var(--fort);min-width:48px}.frise .neuf{box-shadow:0 0 0 3px var(--ok)}.frise .rat{box-shadow:0 0 0 3px var(--ko)}
+.frise button{width:100%;min-height:46px;border-radius:14px;border:2px dashed color-mix(in oklab,var(--fort) 55%,transparent);background:none;font-weight:800;color:var(--fort)}@media (hover:hover){.frise button:hover{background:var(--line)}}</style>
+</head>
+<body>
+<header class="haut"><a href="../../">← Le hub</a><span id="info"></span></header>
+<main></main>
+<script src="../commun/jeux.js"></script>
+<script>
+/* Placer chaque événement au bon endroit dans la frise */
+let E,frise,pioche,carte,vies,score,dernier;
+const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#frise" x="150" y="8" width="340" height="215"/></svg>';
+function accueil(){const r=garde.lire('frise',null);$('#info').textContent=r===null?'':`Record : ${r}`;ecran(`${DESSIN}<h1>La frise</h1><p class="lead">Un événement est posé. Place le suivant avant ou après, puis le suivant, et ainsi de suite. Plus la frise se remplit, plus c'est serré. Trois erreurs et c'est fini.</p><button class="btn" id="ok">Commencer</button>`);$('#ok').onclick=lancer}
+function lancer(){pioche=melange(E);frise=[pioche.pop()];vies=3;score=0;dernier=null;tire()}
+/* Au début, on évite les dates trop proches de celles déjà posées */
+function tire(){if(!pioche.length||!vies)return fin();const min=score<3?40:score<7?12:score<12?4:1;let i=pioche.findIndex(e=>frise.every(f=>Math.abs(f[0]-e[0])>=min));if(i<0)i=pioche.findIndex(e=>frise.every(f=>f[0]!==e[0]));if(i<0)i=0;carte=pioche.splice(i,1)[0];rendre()}
+function rendre(msg=''){$('#info').innerHTML=`${score} · <span class="vies" role="img" aria-label="${vies} vies">${'♥'.repeat(vies)}${'♡'.repeat(3-vies)}</span>`;
+  const trou=i=>`<li><button data-i="${i}">${i===0?'Avant '+frise[0][0]:i===frise.length?'Après '+frise.at(-1)[0]:`Entre ${frise[i-1][0]} et ${frise[i][0]}`}</button></li>`;
+  const y=scrollY;ecran(`<div class="main-carte"><p>${dernier?ech(dernier):'Où placer cet événement ?'}</p><h2>${ech(carte[1])}</h2></div><ol class="frise">${trou(0)}${frise.map((e,i)=>`<li class="e ${e.cl||''}"><b>${e[0]}</b><span>${ech(e[1])}</span></li>${trou(i+1)}`).join('')}</ol>`);
+  const n=$('.neuf,.rat');if(n)n.scrollIntoView({block:'center'});else scrollTo(0,y);
+  $$('.frise button').forEach(b=>b.onclick=()=>pose(+b.dataset.i))}
+function pose(i){const a=carte[0],ok=(i===0||frise[i-1][0]<=a)&&(i===frise.length||frise[i][0]>=a);frise.forEach(e=>delete e.cl);carte.cl=ok?'neuf':'rat';if(ok){score++;dernier=`Oui, c'était en ${a}. À toi :`}else{vies--;dernier=`Non, c'était en ${a}. À toi :`}
+  frise.push(carte);frise.sort((x,y)=>x[0]-y[0]);tire()}
+function fin(){const[r,n]=record('frise',score);$('#info').textContent=`Record : ${r}`;ecran(`<h2>${n?'Nouveau record !':pioche.length?'Partie terminée':'Frise complète !'}</h2><p class="score">${score}</p><p class="lead">événement${score>1?'s':''} bien placé${score>1?'s':''}. Ta frise, avec les sources :</p><button class="btn" id="re">Rejouer</button><ol class="frise">${frise.map(e=>`<li class="e"><b>${e[0]}</b><a href="${ech(e[2])}" target="_blank" rel="noopener">${ech(e[1])}</a></li>`).join('')}</ol>`);$('#re').onclick=lancer}
+donnees('evenements').then(([e])=>{E=e;accueil()});
+</script>
+<script src="/visites.js" data-site="la-frise" defer></script>
+</body>
+</html>
