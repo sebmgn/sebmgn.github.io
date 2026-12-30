@@ -6,7 +6,7 @@
 <title>Plus grand, plus petit</title>
 <meta name="description" content="Deux pays : lequel est le plus peuplé, le plus vaste, le plus riche ? Tiens la série.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/jeux.css">
+<link rel="stylesheet" href="../commun/jeux.css?v=2">
 <style>:root{--c:#1d4ed8}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .duel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:270px;padding:18px 10px;border-radius:26px;border:4px solid transparent;background:var(--card);font:400 clamp(21px,5vw,32px)/1.1 'Lilita One',sans-serif;box-shadow:0 0 0 2px var(--line);overflow-wrap:anywhere}
@@ -17,13 +17,15 @@
 <body>
 <header class="haut"><a href="../../">← Le hub</a><span id="info"></span></header>
 <main></main>
-<script src="../commun/jeux.js"></script>
+<script src="/podium.js"></script>
+<script src="../commun/jeux.js?v=2"></script>
 <script>
 /* Deux pays, une question. La série s'arrête à la première erreur. */
 let S,P,mode,serie,vus;
 const MODES=[['tout','Tout mélangé'],['pop','Population'],['sup','Superficie'],['pib','Richesse par habitant']];
 const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#balance" x="150" y="8" width="340" height="215"/></svg>';
-function accueil(){$('#info').textContent='';ecran(`${DESSIN}<h1>Plus grand, plus petit</h1><p class="lead">Deux pays s'affichent. Choisis le bon et ta série continue. Les écarts se resserrent, et la première erreur arrête tout.</p><div class="choix">${MODES.map(([k,n],i)=>{const r=garde.lire('duel-'+k,0);return`<button class="btn ${i?'alt':''}" data-m="${k}">${n}${r?` · record ${r}`:''}</button>`}).join('')}</div>`);
+Podium.reprendre(JEU,Object.fromEntries(MODES.map(([k])=>[k,garde.lire('duel-'+k,0)])));POD={cats:[['tout','Mélange'],['pop','Habitants'],['sup','Surface'],['pib','Richesse']]};
+function accueil(){$('#info').textContent='';ecranPodium(`${DESSIN}<h1>Plus grand, plus petit</h1><p class="lead">Deux pays s'affichent. Choisis le bon et ta série continue. Les écarts se resserrent, et la première erreur arrête tout.</p><div class="choix">${MODES.map(([k,n],i)=>{const r=recordDe(k);return`<button class="btn ${i?'alt':''}" data-m="${k}">${n}${r?` · record ${r}`:''}</button>`}).join('')}</div>`,mode||'tout');
   $$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;serie=0;vus=new Set;duel()})}
 function duel(){const t=auSort(mode==='tout'?S:S.filter(s=>s.g===mode)),l=Object.entries(t.v);
   /* De ×3 au départ à presque rien au bout de vingt bonnes réponses */
@@ -33,8 +35,9 @@ function duel(){const t=auSort(mode==='tout'?S:S.filter(s=>s.g===mode)),l=Object
   ecran(`<h2>${ech(t.q)}</h2><div class="duel">${[a,b].map(x=>`<button data-k="${x[0]}">${drapeau(x[0],150)}${ech(P[x[0]].n)}<small></small></button>`).join('')}</div><div id="suite"><p class="muted">Touche le pays de ton choix.</p></div>`);
   const bons=a[1]>b[1]?a[0]:b[0],u=t.u;
   $$('.duel button').forEach(x=>x.onclick=()=>{const ok=x.dataset.k===bons;$$('.duel button').forEach(y=>{y.disabled=true;y.classList.add(y.dataset.k===bons?'g':'p');$('small',y).textContent=avec(t.v[y.dataset.k],u)});
-    if(ok)serie++;const[r,n]=ok?[]:record('duel-'+mode,serie);$('#info').textContent=`Série : ${serie}`;
-    $('#suite').innerHTML=`<div class="entre" style="display:grid;gap:12px"><p class="${ok?'bien':'rate'}">${ok?`Bien vu ! Série de ${serie}.`:n?`Raté, mais nouveau record : ${serie}.`:`Raté. Série de ${serie}, record ${r}.`}</p>${source(`${t.s}, ${t.y}`,t.l)}<div class="rang"><button class="btn" id="ok">${ok?'Continuer':'Rejouer'}</button>${ok?'':'<button class="btn alt" id="ac">Changer de thème</button>'}</div></div>`;
+    if(ok)serie++;const e=ok?null:classer(serie,mode);$('#info').textContent=`Série : ${serie}`;
+    $('#suite').innerHTML=`<div class="entre" style="display:grid;gap:12px"><p class="${ok?'bien':'rate'}">${ok?`Bien vu ! Série de ${serie}.`:`Raté. Ta série s'arrête à ${serie}.`}</p>${source(`${t.s}, ${t.y}`,t.l)}${ok?'':'<div data-nom></div>'}<div class="rang"><button class="btn" id="ok">${ok?'Continuer':'Rejouer'}</button>${ok?'':'<button class="btn alt" id="ac">Changer de thème</button>'}</div>${ok?'':'<div class="carte" id="pod"></div>'}</div>`;
+    if(!ok)Podium.afficher($('#pod'),{...POD,jeu:JEU,cat:mode,entree:e,formulaire:$('[data-nom]')});
     $('#ok').onclick=()=>{if(!ok){serie=0;vus=new Set}duel()};if(!ok)$('#ac').onclick=accueil;$('#ok').focus({preventScroll:true});$('#ok').scrollIntoView({block:'nearest'})})}
 donnees('stats','pays').then(([s,p])=>{S=s;P=p;accueil()});
 </script>

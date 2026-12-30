@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .top span:nth-child(3n+1){color:var(--muted);font-weight:700}
 .top span:nth-child(3n){font-weight:700;white-space:nowrap;text-align:right}
 .modal{position:fixed;inset:0;background:rgba(6,8,26,.75);display:grid;place-items:center;padding:16px;z-index:20}
-.sheet{background:var(--bg2);border:2px solid var(--line);border-radius:22px;padding:22px;max-width:420px;width:100%;max-height:90dvh;overflow:auto;display:flex;flex-direction:column;gap:14px;text-align:center}
+.sheet{--podium:var(--acc);--podium-encre:#2a1d00;background:var(--bg2);border:2px solid var(--line);border-radius:22px;padding:22px;max-width:420px;width:100%;max-height:90dvh;overflow:auto;display:flex;flex-direction:column;gap:14px;text-align:center}
 .big{font:800 64px/1 Outfit,sans-serif;color:var(--acc)}
 .th{display:grid;grid-template-columns:1fr 1fr;gap:8px}.th .opt{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:64px}.th .opt span{font-weight:500;font-size:13px;color:var(--muted)}.th .opt:first-child{grid-column:1/-1}.th .opt.cur{border-color:var(--acc)}
 .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -77,6 +77,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div id="layer"></div>
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
+<script src="/podium.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -87,6 +88,8 @@ const tname=id=>(THEMES.find(t=>t[0]===id)||THEMES[0])[1];
 let MAPS=[],ISO2={},FEAT=[],ready=false;
 let S={best:0,games:0,ok:0,total:0,seen:[]};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')Object.assign(S,j)}catch(e){}
+const pod=(el,cat,entree)=>window.Podium&&Podium.afficher(el,{jeu:'globe',cat,entree,cats:THEMES.map(t=>[t[0],t[1]]),unite:n=>n+' sur '+LEN,court:1});
+if(window.Podium)Podium.reprendre('globe',{all:S.best});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let fsOn=!!S.fs;if(fsOn)document.body.classList.add('fs');
 let G=null,ui={modal:null,sel:null},rot=[-10,-18],zoom=1,spin=!matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -153,7 +156,7 @@ function next(){
  G.m=m;G.opts=shuffle([m,...same,...other]);G.ans=null;G.pal=PALS[Math.floor(Math.random()*PALS.length)];G.col=colors(m,G.pal);G.hgt=heights(m);animT0=performance.now();ui.sel=null;render();draw();
 }
 function answer(id){if(G.ans)return;G.ans=id;const ok=id===G.m.id;G.res.push(ok);S.total++;if(ok)S.ok++;save();render();tip()}
-function endGame(){const sc=G.res.filter(Boolean).length;S.games++;S.best=Math.max(S.best,sc);S.upd=Date.now();save();push();ui.modal='end';render()}
+function endGame(){const sc=G.res.filter(Boolean).length;S.games++;S.best=Math.max(S.best,sc);G.pod=window.Podium?Podium.ajouter('globe',G.theme,sc):null;S.upd=Date.now();save();push();ui.modal='end';render()}
 function tip(){const t=$('tip'),f=ui.sel;if(!f){t.hidden=true;return}const v=G&&G.ans?G.m.v[f.id]:null;t.textContent=cname(f)+(G&&G.ans?' : '+(v!=null?fmt(v,G.m.u):'pas de donnée'):'');t.hidden=false}
 function render(){
  if(!ready||!G)return;const m=G.m,sc=G.res.filter(Boolean).length;
@@ -169,10 +172,11 @@ function render(){
  measure();
  const md=ui.modal;
  $('layer').innerHTML=md?`<div class="modal" data-a="close"><div class="sheet" role="dialog" aria-modal="true">${md==='end'?endHtml():md==='stats'?statsHtml():md==='theme'?themeHtml():helpHtml()}</div></div>`:'';
+ const pe=$('layer').querySelector('[data-pod]');if(pe)pod(pe,G.theme,md==='end'?G.pod:null);
 }
-function endHtml(){const sc=G.res.filter(Boolean).length;return `<p class="muted">Partie terminée</p><div class="big">${sc} / ${LEN}</div><h2>${sc===LEN?'Sans faute, géographe en chef !':sc>=8?'Excellent coup d\'œil !':sc>=5?'Pas mal du tout.':'Le globe garde ses secrets.'}</h2><p class="muted">Ton record : ${S.best} / ${LEN}</p><button class="btn" data-a="new">Rejouer « ${esc(tname(G.theme))} »</button><button class="btn alt" data-a="themes">Changer de thème</button><button class="btn alt" data-a="copy">Copier mon score</button>`}
+function endHtml(){const sc=G.res.filter(Boolean).length;return `<p class="muted">Partie terminée</p><div class="big">${sc} / ${LEN}</div><h2>${sc===LEN?'Sans faute, géographe en chef !':sc>=8?'Excellent coup d\'œil !':sc>=5?'Pas mal du tout.':'Le globe garde ses secrets.'}</h2><div data-pod></div><button class="btn" data-a="new">Rejouer « ${esc(tname(G.theme))} »</button><button class="btn alt" data-a="themes">Changer de thème</button><button class="btn alt" data-a="copy">Copier mon score</button>`}
 function themeHtml(){return `<h2>Choisis un thème</h2><p class="muted small">10 cartes par partie. Dans un thème, les 4 propositions sont toutes du même thème : c'est plus corsé.</p><div class="th">${THEMES.map(([id,n])=>{const c=id==='all'?MAPS.length:MAPS.filter(m=>m.c===id).length;return `<button class="opt${G&&G.theme===id?' cur':''}" data-a="theme" data-v="${id}"><b>${esc(n)}</b><span>${c} cartes</span></button>`}).join('')}</div>`}
-function statsHtml(){return `<h2>Statistiques</h2><div class="st"><div><b>${S.best} / ${LEN}</b><span>record</span></div><div><b>${S.games}</b><span>parties finies</span></div><div><b>${S.total?Math.round(100*S.ok/S.total):0} %</b><span>bonnes réponses</span></div></div><p class="muted small">${cloud?'Sauvegardées sur ton compte.':'Sauvegardées sur cet appareil.'} ${MAPS.length} cartes différentes en réserve.</p><button class="btn alt" data-a="close">Fermer</button>`}
+function statsHtml(){return `<h2>Statistiques</h2><div class="st"><div><b>${S.best} / ${LEN}</b><span>record</span></div><div><b>${S.games}</b><span>parties finies</span></div><div><b>${S.total?Math.round(100*S.ok/S.total):0} %</b><span>bonnes réponses</span></div></div><p class="muted small">${cloud?'Sauvegardées sur ton compte.':'Sauvegardées sur cet appareil.'} ${MAPS.length} cartes différentes en réserve.</p><div data-pod></div><button class="btn alt" data-a="close">Fermer</button>`}
 function helpHtml(){return `<h2>Comment jouer</h2><p>Le globe est coloré selon une donnée réelle, mais la légende a disparu. Plus un pays est foncé et surélevé, plus la valeur y est élevée. Fais tourner le globe au doigt et touche un pays pour voir son nom. Le bouton 3D remet la carte à plat, et ⛶ passe en plein écran avec les questions par-dessus la planète (le jeu s'en souvient). Les pays gris n'ont rien ou pas de donnée.</p><p>Fais tourner la Terre, observe où ça se concentre, puis choisis parmi les 4 propositions. Une partie compte 10 cartes.</p><p class="muted small">Le bouton ☰ change de thème. Données : FAO pour l'agriculture, l'élevage, la forêt et l'assiette (quantités disponibles par habitant), Banque mondiale, Our World in Data pour l'énergie et le CO2, CIA World Factbook pour la géographie, Olympedia, F1DB et une base ouverte de matchs internationaux pour le sport. La source et l'année s'affichent après chaque réponse. Les couleurs classent les pays entre eux, du plus faible au plus fort.</p><button class="btn alt" data-a="close">Fermer</button>`}
 const A={
  ans:v=>answer(v),next:()=>next(),new:()=>newGame(G&&G.theme),theme:v=>newGame(v),themes:()=>{ui.modal='theme';render()},

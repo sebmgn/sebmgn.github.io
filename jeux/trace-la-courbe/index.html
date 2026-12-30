@@ -6,7 +6,7 @@
 <title>Trace la courbe</title>
 <meta name="description" content="Dessine la suite d'une courbe, puis découvre la vraie.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/jeux.css">
+<link rel="stylesheet" href="../commun/jeux.css?v=2">
 <style>:root{--c:#0f766e}
 .zone{user-select:none;-webkit-user-select:none;background:var(--card);border-radius:22px;padding:8px;touch-action:none}
 .zone svg{display:block;width:100%;touch-action:none;cursor:crosshair}
@@ -19,13 +19,15 @@
 <body>
 <header class="haut"><a href="../../">← Le hub</a><span id="info"></span></header>
 <main></main>
-<script src="../commun/jeux.js"></script>
+<script src="/podium.js"></script>
+<script src="../commun/jeux.js?v=2"></script>
 <script>
 /* Dessiner la suite d'une courbe avant de voir la vraie */
 const N=5,PAS=48;let D,joue,tour,notes;
 const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#courbe" x="150" y="8" width="340" height="215"/></svg>';
-function accueil(){const r=garde.lire('courbe',null);$('#info').textContent=r===null?'':`Record : ${r} %`;
-  ecran(`${DESSIN}<h1>Trace la courbe</h1><p class="lead">Tu vois le début d'une courbe. Dessine la suite au doigt ou à la souris, puis découvre ce qui s'est vraiment passé.</p><button class="btn" id="ok">Commencer</button>`);$('#ok').onclick=lancer}
+Podium.reprendre(JEU,{'':garde.lire('courbe',0)});POD={unite:n=>n+' %',court:1};
+function accueil(){$('#info').textContent='';
+  ecranPodium(`${DESSIN}<h1>Trace la courbe</h1><p class="lead">Tu vois le début d'une courbe. Dessine la suite au doigt ou à la souris, puis découvre ce qui s'est vraiment passé.</p><button class="btn" id="ok">Commencer</button>`);$('#ok').onclick=lancer}
 function lancer(){const vus=garde.lire('courbe-vus',[]);let pot=melange(D.filter(c=>!vus.includes(c.t)));if(pot.length<N)pot=[...pot,...melange(D.filter(c=>vus.includes(c.t)))];joue=pot.slice(0,N);
   garde.ecrire('courbe-vus',[...vus.filter(t=>!joue.some(c=>c.t===t)),...joue.map(c=>c.t)].slice(-(D.length-N)));tour=0;notes=[];manche()}
 const inter=(p,x)=>{for(let i=1;i<p.length;i++)if(x<=p[i][0]){const[a,b]=[p[i-1],p[i]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1)}return p.at(-1)[1]};
@@ -55,8 +57,8 @@ function manche(){const c=joue[tour],p=c.p,x0=p[0][0],x1=p.at(-1)[0],ys=p.map(a=
     const fin=p.filter(a=>a[0]>c.d);$('#vrai').innerHTML=`<path class="vrai" pathLength="1" d="${trace([debut.at(-1),...fin])}"/>`;$('#bout').remove();svg.style.cursor='default';svg.setAttribute('role','img');svg.setAttribute('aria-label',`Vraie courbe : ${nombre(p.at(-1)[1])} en ${x1}`);
     $('#aide').innerHTML=`<b class="${n>=50?'bien':'rate'}">${n} % de ressemblance.</b> En ${x1} : ${avec(p.at(-1)[1],c.u)}. Tu avais mis ${avec(Number(main[PAS].toPrecision(3)),c.u)}.`;
     $('#bas').outerHTML=`<div class="entre" style="display:grid;gap:12px"><p>${ech(c.n)}</p>${source(c.s,c.l)}<button class="btn" id="su">${tour+1<N?'Courbe suivante':'Voir le résultat'}</button></div>`;$('#su').onclick=()=>{tour++;tour<N?manche():fin_()}}}
-function fin_(){const s=Math.round(notes.reduce((a,b)=>a+b)/N),[r,n]=record('courbe',s);$('#info').textContent=`Record : ${r} %`;
-  ecran(`<h2>${n?'Nouveau record !':'Partie terminée'}</h2><p class="score">${s} %</p><p class="lead">de ressemblance en moyenne.</p><div class="carte">${joue.map((c,i)=>`<div class="rang" style="justify-content:space-between;flex-wrap:nowrap;padding:5px 0"><span>${ech(c.t)}</span><b>${notes[i]} %</b></div>`).join('')}</div><button class="btn" id="re">Rejouer avec d'autres courbes</button>`);$('#re').onclick=lancer}
+function fin_(){const s=Math.round(notes.reduce((a,b)=>a+b)/N),e=classer(s);$('#info').textContent='';
+  ecranPodium(`<h2>Partie terminée</h2><p class="score">${s} %</p><p class="lead">de ressemblance en moyenne.</p><div data-nom></div><div class="carte">${joue.map((c,i)=>`<div class="rang" style="justify-content:space-between;flex-wrap:nowrap;padding:5px 0"><span>${ech(c.t)}</span><b>${notes[i]} %</b></div>`).join('')}</div><button class="btn" id="re">Rejouer avec d'autres courbes</button>`,'',e);$('#re').onclick=lancer}
 donnees('courbes').then(([d])=>{D=d;accueil()});
 </script>
 <script src="/visites.js" data-site="trace-la-courbe" defer></script>

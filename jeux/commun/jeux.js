@@ -16,8 +16,13 @@ const pts=n=>nombre(n)+(n>1?' points':' point');
 /* « 3 millions d'habitants », « 3 000 habitants » */
 const avec=(v,u)=>{const n=nombre(v);if(Math.abs(v)<2)u=u.replace(/^([a-zà-ÿ]{4,})s\b/,'$1');if(u==='$')return n+(/ill/.test(n)?' de $':' $');return n+(/ill/.test(n)?(/^[aeiouyhéœ]/i.test(u)?" d'":' de '):' ')+u};
 const garde={lire(k,d){try{return JSON.parse(localStorage.getItem('jeux:'+k))??d}catch(e){return d}},ecrire(k,v){try{localStorage.setItem('jeux:'+k,JSON.stringify(v))}catch(e){}}};
-/* Bat le record ? Renvoie [record, nouveau] */
-function record(k,v){const r=garde.lire(k,null);if(r===null||v>r){garde.ecrire(k,v);return[v,r!==null||v>0]}return[r,false]}
+/* Podium du jeu en cours (voir /podium.js). « POD » décrit les catégories et l'unité du jeu. */
+const JEU=location.pathname.split('/').filter(x=>x&&x!=='index.html').at(-1);let POD={};
+const recordDe=(cat='')=>Podium.meilleur(JEU,cat);
+const classer=(s,cat='')=>Podium.ajouter(JEU,cat,s);
+/* Écran avec le podium sur le côté ; sur téléphone, il passe sous les boutons. Le nom se demande dans [data-nom]. */
+function ecranPodium(html,cat='',entree=null){ecran(`<div class="jeu">${html}</div><aside class="cote"><div class="carte"></div></aside>`,'deux');
+  Podium.afficher($('.cote .carte'),{...POD,jeu:JEU,cat,entree,formulaire:$('[data-nom]')})}
 const donnees=async(...n)=>{try{return await Promise.all(n.map(x=>fetch(/\//.test(x)?x:`../commun/donnees/${x}.json`).then(r=>{if(!r.ok)throw r;return r.json()})))}
   catch(e){$('main').innerHTML='<h2>Les données du jeu ne se chargent pas</h2><p>Vérifie ta connexion, puis recharge la page.</p>';throw e}};
 const source=(s,l)=>`<p class="source">Source : <a href="${ech(l)}" target="_blank" rel="noopener">${ech(s)}</a></p>`;

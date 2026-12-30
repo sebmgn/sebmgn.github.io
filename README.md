@@ -9,6 +9,10 @@ Toutes mes pages : https://sebmgn.github.io/
 
 Les visites sont comptées par `visites.js` avec [Abacus](https://v2.jasoncameron.dev/abacus), un service gratuit et sans compte.
 
+## Ajouter un podium à un jeu
+
+`podium.js` garde le top 3 d'un jeu avec un nom et une date, par catégorie si besoin. Le mode d'emploi est en tête du fichier. Les scores restent sur l'appareil du joueur.
+
 ## Les jeux de culture générale
 
 Les huit jeux (`a-la-louche`, `trace-la-courbe`, `plus-grand-plus-petit`, `place-la-ville`, `cinq-indices`, `la-frise`, `vrai-ou-pipeau`, `quiz-du-jour`) partagent `jeux/commun/` : le style (`jeux.css`), les outils (`jeux.js`), les dessins (`dessins.svg`), les drapeaux et les données.

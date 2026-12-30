@@ -6,10 +6,8 @@
 <title>La frise</title>
 <meta name="description" content="Place les événements dans le bon ordre avec trois cœurs et trois niveaux.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../commun/jeux.css">
+<link rel="stylesheet" href="../commun/jeux.css?v=2">
 <style>:root{--c:#92400e;--coeur:light-dark(#d92d3a,#ff6b74)}
-main.deux{max-width:1080px}.jeu,.cote{display:flex;flex-direction:column;gap:18px}
-@media (min-width:900px){main.deux{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}.cote{position:sticky;top:8px}body:has(main.deux) .haut{max-width:1080px}}
 @media (max-width:899px){.partie .cote{display:none}.finie .jeu{display:contents}.finie .cote{order:1}.finie .fin-frise{order:2}}
 .niveaux{display:grid;gap:12px}.niveaux button{display:grid;gap:2px;text-align:left;padding:14px 18px;min-height:76px;border-radius:20px;border:3px solid var(--line);background:var(--card)}
 .niveaux b{font:400 25px/1.15 'Lilita One',sans-serif;color:var(--fort)}@media (hover:hover){.niveaux button:hover{border-color:var(--c)}}
@@ -28,21 +26,13 @@ main.deux{max-width:1080px}.jeu,.cote{display:flex;flex-direction:column;gap:18p
 .frise{list-style:none;margin:0;padding:0 0 0 26px;position:relative;display:grid;gap:8px}.frise::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:6px;border-radius:6px;background:var(--line)}
 .frise .e{position:relative;background:var(--card);border-radius:16px;padding:11px 15px;display:flex;gap:14px;align-items:baseline}.frise .e::before{content:"";position:absolute;left:-24px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px var(--bg)}
 .frise .e b{font:400 22px 'Lilita One',sans-serif;color:var(--fort);min-width:48px}.frise .neuf{box-shadow:0 0 0 3px var(--ok)}.frise .rat{box-shadow:0 0 0 3px var(--ko)}
-.frise button{width:100%;min-height:46px;border-radius:14px;border:2px dashed color-mix(in oklab,var(--fort) 55%,transparent);background:none;font-weight:800;color:var(--fort)}@media (hover:hover){.frise button:hover{background:var(--line)}}
-.podium{display:grid;gap:14px}.podium h2{font-size:26px}
-.onglets{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--bg)}.onglets button{flex:1;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:none;font-weight:800;font-size:14px}.onglets [aria-pressed=true]{background:var(--c);color:#fff}
-.marches{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end;margin:0;padding:0;list-style:none;text-align:center}
-.marches li{display:grid;gap:2px}.marches li:nth-child(1){order:2}.marches li:nth-child(2){order:1}.marches li:nth-child(3){order:3}
-.marches .nom{font-weight:800;font-size:16px;line-height:1.2;overflow-wrap:anywhere}.marches time{font-size:13px;color:var(--muted)}
-.marches .m{border-radius:12px 12px 0 0;display:grid;align-content:start;padding-top:9px;color:#3a2100;font:400 26px/1 'Lilita One',sans-serif}.marches .m small{font:800 13px/1.3 Nunito,sans-serif}
-.marches li:nth-child(1) .m{height:112px;background:#ffc93d}.marches li:nth-child(2) .m{height:84px;background:#cfd6de}.marches li:nth-child(3) .m{height:64px;background:#e09a62}
-.marches .moi .nom{color:var(--ok)}
-.inscrire{display:grid;gap:12px;border:3px solid #ffc93d}.inscrire div{display:flex;flex-wrap:wrap;gap:10px}.inscrire input{flex:1 1 170px;min-height:54px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:6px 16px;font-size:18px}</style>
+.frise button{width:100%;min-height:46px;border-radius:14px;border:2px dashed color-mix(in oklab,var(--fort) 55%,transparent);background:none;font-weight:800;color:var(--fort)}@media (hover:hover){.frise button:hover{background:var(--line)}}</style>
 </head>
 <body>
 <header class="haut"><a href="../../">← Le hub</a><span id="info"></span></header>
 <main></main>
-<script src="../commun/jeux.js"></script>
+<script src="/podium.js"></script>
+<script src="../commun/jeux.js?v=2"></script>
 <script>
 /* Placer chaque événement au bon endroit dans la frise */
 let E,frise,pioche,carte,vies,score,dernier,niv,perdu;
@@ -51,15 +41,9 @@ const NIV={moyen:{n:'Moyen',d:'Des dates bien espacées au début, puis de plus 
  difficile:{n:'Difficile',d:'Des dates proches les unes des autres dès le début.',ecart:s=>s<3?[5,45]:[1,20]},
  impossible:{n:'Impossible',d:'Des dates très proches, et les années de la frise sont cachées.',ecart:()=>[1,12],cache:1}};
 const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#frise" x="150" y="8" width="340" height="215"/></svg>';
-/* Podiums : trois meilleurs scores par niveau, gardés sur l'appareil */
-const podiums=()=>({moyen:[],difficile:[],impossible:[],...garde.lire('frise-podium',{})});
-{const v=garde.lire('frise',null),p=podiums();if(v>0&&!p.moyen.length){p.moyen.push({n:'Ancien record',s:v,d:null});garde.ecrire('frise-podium',p)}if(v!==null)garde.ecrire('frise',null)}
-const rangDe=(k,s)=>{const l=podiums()[k],i=l.findIndex(x=>s>x.s),r=i<0?l.length:i;return s>0&&r<3?r:-1};
-const quand=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
-function podium(k,moi=-1){const l=podiums()[k];return`<h2>Podium</h2><div class="onglets" role="group" aria-label="Niveau du podium">${Object.entries(NIV).map(([c,x])=>`<button data-p="${c}" aria-pressed="${c===k}">${x.n}</button>`).join('')}</div>
-  <ol class="marches">${[0,1,2].map(i=>{const x=l[i];return`<li class="${i===moi?'moi':''}">${x?`<span class="nom">${ech(x.n)}</span><time>${quand(x.d)}</time>`:'<span class="nom muted">Libre</span>'}<span class="m">${x?`${x.s}<small>${x.s>1?'points':'point'}</small>`:i+1}</span></li>`}).join('')}</ol><p class="petit muted">Les meilleurs scores joués sur cet appareil.</p>`}
-function montre(k,moi){const c=$('.podium');c.innerHTML=podium(k,moi);$$('[data-p]',c).forEach(b=>b.onclick=()=>{montre(b.dataset.p,b.dataset.p===k?moi:-1);$('[aria-pressed=true]').focus()})}
-const page=(html,cl='')=>ecran(`<div class="jeu">${html}</div><aside class="cote"><section class="carte podium" aria-label="Podium"></section></aside>`,'deux '+cl);
+Podium.reprendre(JEU,{moyen:garde.lire('frise',0)});POD={cats:Object.entries(NIV).map(([k,x])=>[k,x.n])};
+const page=(html,cl='')=>ecran(`<div class="jeu">${html}</div><aside class="cote"><div class="carte"></div></aside>`,'deux '+cl);
+const montre=(k,entree)=>Podium.afficher($('.cote .carte'),{...POD,jeu:JEU,cat:k,entree,formulaire:$('[data-nom]')});
 const COEUR='M12 21C5 15.500 1 12 1 7.200 1 3.800 3.600 1 6.800 1 9 1 11 2.200 12 4z',COEUD='M12 21C19 15.500 23 12 23 7.200 23 3.800 20.400 1 17.200 1 15 1 13 2.200 12 4z';
 const coeurs=()=>`<span class="coeurs" role="img" aria-label="${vies} cœur${vies>1?'s':''} sur 3">${[0,1,2].map(i=>i<vies?`<svg viewBox="0 0 24 22"><path d="${COEUR}"/><path d="${COEUD}"/></svg>`:`<svg viewBox="0 0 24 22" class="${perdu&&i===vies?'casse':'vide'}"><path class="g" d="${COEUR}"/><path class="d" d="${COEUD}"/></svg>`).join('')}</span>`;
 function accueil(){$('#info').textContent='';page(`${DESSIN}<h1>La frise</h1><p class="lead">Un événement est posé. Place le suivant avant ou après, et ainsi de suite. Tu as trois cœurs : chaque erreur en brise un.</p>
@@ -79,16 +63,13 @@ function rendre(){$('#info').textContent=`${NIV[niv].n} · ${pts(score)}`;const 
 function pose(i){const a=carte[0],ok=(i===0||frise[i-1][0]<=a)&&(i===frise.length||frise[i][0]>=a);frise.forEach(e=>delete e.cl);carte.cl=ok?'neuf':'rat';perdu=!ok;
   if(ok){score++;dernier=`Oui, c'était en ${a}.`}else{vies--;dernier=`Raté, c'était en ${a}. ${vies===1?"Il te reste 1 cœur.":`Il te reste ${vies} cœurs.`}`}
   frise.push(carte);frise.sort((x,y)=>x[0]-y[0]);tire()}
-function fin(moi=-1,fait=false){const r=fait?-1:rangDe(niv,score);$('#info').textContent=NIV[niv].n;frise.forEach(e=>delete e.cl);
-  page(`${fait?`<h2>Ton nom est sur le podium</h2>`:`<h2>${vies?'Frise complète !':'Plus de cœur, la partie est finie'}</h2>${vies?'':`<p>« ${ech(carte[1])} », c'était en ${carte[0]}.</p>`}`}
+function fin(){const e=classer(score,niv);$('#info').textContent=NIV[niv].n;frise.forEach(x=>delete x.cl);
+  page(`<h2>${vies?'Frise complète !':'Plus de cœur, la partie est finie'}</h2>${vies?'':`<p>« ${ech(carte[1])} », c'était en ${carte[0]}.</p>`}
   <p class="score">${score}</p><p class="lead">événement${score>1?'s':''} bien placé${score>1?'s':''} en niveau ${NIV[niv].n}.</p>
-  ${r>=0?`<form class="carte inscrire"><h2>${['Nouveau record !','Deuxième place !','Troisième place !'][r]}</h2><label for="nom">Écris ton nom pour entrer au podium.</label><div><input id="nom" maxlength="14" required autocomplete="off" value="${ech(garde.lire('frise-nom',''))}"><button class="btn">Inscrire mon nom</button></div></form>`:''}
-  <div class="choix"><button class="btn ${r>=0?'alt':''}" id="re">Rejouer</button><button class="btn alt" id="ac">Changer de niveau</button></div>
+  <div data-nom></div>
+  <div class="choix"><button class="btn" id="re">Rejouer</button><button class="btn alt" id="ac">Changer de niveau</button></div>
   <p class="lead fin-frise">Ta frise, avec les sources :</p><ol class="frise fin-frise">${frise.map(e=>`<li class="e"><b>${e[0]}</b><a href="${ech(e[2])}" target="_blank" rel="noopener">${ech(e[1])}</a></li>`).join('')}</ol>`,'finie');
-  montre(niv,moi);$('#re').onclick=()=>lancer(niv);$('#ac').onclick=accueil;
-  const f=$('.inscrire');if(f)f.onsubmit=e=>{e.preventDefault();const n=$('#nom').value.trim();if(!n)return $('#nom').focus();const p=podiums(),q=rangDe(niv,score);
-    p[niv].splice(q,0,{n,s:score,d:Date.now()});p[niv]=p[niv].slice(0,3);garde.ecrire('frise-podium',p);garde.ecrire('frise-nom',n);fin(q,true)}
-  if(fait&&innerWidth<900)$('.cote').scrollIntoView({block:'center'})}
+  montre(niv,e);$('#re').onclick=()=>lancer(niv);$('#ac').onclick=accueil}
 donnees('evenements').then(([e])=>{E=e;accueil()});
 </script>
 <script src="/visites.js" data-site="la-frise" defer></script>
