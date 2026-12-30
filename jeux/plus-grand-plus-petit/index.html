@@ -12,6 +12,15 @@
 .duel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:270px;padding:18px 10px;border-radius:26px;border:4px solid transparent;background:var(--card);font:400 clamp(21px,5vw,32px)/1.1 'Lilita One',sans-serif;box-shadow:0 0 0 2px var(--line);overflow-wrap:anywhere}
 @media (hover:hover){.duel button:not(:disabled):hover{border-color:var(--c)}}.duel button:disabled{cursor:default}
 .duel .drapeau{width:min(150px,82%);height:auto}.duel small{font:800 17px/1.25 Nunito,sans-serif;min-height:44px;color:var(--muted)}
+.fini button{min-height:0;gap:8px;padding:14px 8px}.fini .drapeau{width:min(96px,60%)}.fini small{min-height:0}
+.face{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0;padding:16px 12px;border-radius:22px;background:var(--card);box-shadow:0 0 0 2px var(--line)}
+.face figcaption{grid-column:1/-1;text-align:center;font-weight:800;line-height:1.3}.face figcaption b{display:block;font:400 clamp(22px,5.6vw,30px)/1.15 'Lilita One',sans-serif;color:var(--c2)}
+.face>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;text-align:center;min-width:0;color:var(--perd)}.face>.gagne{color:var(--ok)}
+.face strong{color:var(--ink);line-height:1.2;overflow-wrap:anywhere}.face small{font:800 15px/1.3 Nunito,sans-serif;color:var(--muted)}.face svg{display:block;max-width:100%;overflow:visible}.face path{fill:currentColor;stroke:currentColor;vector-effect:non-scaling-stroke;stroke-width:.7;stroke-linejoin:round}
+.face .vise{fill:none;stroke:currentColor;stroke-width:2.5;stroke-dasharray:5 5}
+.pictos{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:3px;max-width:190px;font-size:23px;line-height:1.2}.pictos i{font-style:normal;display:block;width:1.3em;text-align:left;overflow:hidden}.pictos i span{display:block;overflow:hidden;white-space:nowrap}
+.cent{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(150px,100%)}.cent i{aspect-ratio:1;border-radius:3px;background:linear-gradient(90deg,currentColor var(--r,0%),var(--line) 0)}
+:root{--c2:light-dark(#1d4ed8,#93b4ff);--perd:light-dark(#d97706,#fbbf24)}
 .duel .g{border-color:var(--ok)}.duel .g small{color:var(--ok)}.duel .p{border-color:var(--ko)}</style>
 </head>
 <body>
@@ -21,10 +30,24 @@
 <script src="../commun/jeux.js?v=2"></script>
 <script>
 /* Deux pays, une question. La série s'arrête à la première erreur. */
-let S,P,mode,serie,vus;
+let S,P,F,mode,serie,vus;
 const MODES=[['tout','Tout mélangé'],['pop','Population'],['sup','Superficie'],['pib','Richesse par habitant']];
 const DESSIN='<svg class="dessin" viewBox="0 0 640 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="../commun/dessins.svg#balance" x="150" y="8" width="340" height="215"/></svg>';
 Podium.reprendre(JEU,Object.fromEntries(MODES.map(([k])=>[k,garde.lire('duel-'+k,0)])));POD={cats:[['tout','Mélange'],['pop','Habitants'],['sup','Surface'],['pib','Richesse']]};
+/* Après la réponse, les deux pays côte à côte. Superficie : silhouettes à la même échelle. Pourcentages : cent cases. Hauteur : montagnes. Le reste : un dessin vaut toujours la même quantité. */
+const PICTO={sp_pop_totl:'🧍',ny_gdp_pcap_cd:'💵',ny_gdp_mktp_cd:'💰',sp_dyn_le00_in:'🎂',sp_dyn_tfrt_in:'👶',en_pop_dnst:'🧍',fbs_coffee_and_products:'☕',fbs_meat:'🥩',fbs_rice_and_products:'🍚',fbs_potatoes_and_products:'🥔',cheese_all_kinds_production:'🧀',wine_production:'🍷',coffee_green_production:'☕',bananas_production:'🍌',potatoes_production:'🥔',fb_whs:'🏛️',ag_lnd_prcp_mm:'💧',en_ghg_co2_pc_ce_ar5:'💨',sp_jo_ete:'🏅',sheep_stocks:'🐑'};
+const trace=(d,x,y,k)=>`<path d="${d}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k})"/>`;
+function dessins(t,l){const v=l.map(k=>t.v[k]),m=Math.max(...v);
+  if(t.g==='sup'){const large=innerWidth>700,L=large?300:150,H=large?230:170,f=l.map((k,i)=>F&&F[k]||(c=>[c,c,`M0 0H${c}V${c}H0Z`])(Math.sqrt(v[i]))),e=Math.min(...f.flatMap(([w,h])=>[L/w,H/h])),haut=Math.max(56,...f.map(x=>x[1]*e));
+    return[f.map(([w,h,d])=>{const petit=Math.max(w,h)*e<14;return`<svg width="${L}" height="${haut}" viewBox="0 0 ${L} ${haut}" aria-hidden="true">${petit?`<circle class="vise" cx="${L/2}" cy="${haut-28}" r="22"/>`:''}${Math.max(w,h)*e<1.5?`<circle cx="${L/2}" cy="${haut-28}" r="1" fill="currentColor"/>`:trace(d,(L-w*e)/2,petit?haut-28-h*e/2:haut-h*e,e)}</svg>`}),F?'Les deux pays sont dessinés à la même échelle.':'Les deux carrés sont à la même échelle.']}
+  if(t.id==='fb_high')return[v.map(x=>`<svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">${trace(`M0 0L-46 100H46Z`,75,150-150*x/m,1.5*x/m)}</svg>`),'Les deux sommets sont dessinés à la même échelle.'];
+  if(t.u[0]==='%')return[v.map(x=>`<div class="cent" aria-hidden="true">${Array.from({length:100},(_,i)=>{const r=Math.min(1,Math.max(0,x-i));return`<i${r?` style="--r:${(r*100).toFixed(0)}%"`:''}></i>`}).join('')}</div>`),`Une case colorée vaut 1 ${ech(t.u)}.`];
+  /* Le plus grand des deux compte entre 12 et 30 dessins, sauf s'il en faut moins pour rester sur des unités entières */
+  const p=10**Math.floor(Math.log10(m/30)),n=Math.max(t.u[0]==='$'||t.u.includes('/')||t.u.startsWith('t')?0:1,[1,2,5,10].find(c=>m/(c*p)<=30)*p),e=PICTO[t.id];
+  return[v.map(x=>`<div class="pictos" aria-hidden="true">${Array.from({length:Math.ceil(x/n-1e-9)},(_,i)=>{const r=Math.min(1,x/n-i);return`<i><span${r<.99?` style="width:${Math.max(6,r*100).toFixed(0)}%"`:''}>${e}</span></i>`}).join('')}</div>`),`Un dessin ${e} vaut ${avec(+n.toPrecision(1),t.u)}.`]}
+function face(t,l,bon){const[d,note]=dessins(t,l),[a,b]=l.map(k=>t.v[k]).sort((x,y)=>y-x),r=a/b,plus=t.g==='sup'?'plus vaste':t.id==='sp_pop_totl'?'plus peuplé':'plus',
+    dit=t.u[0]==='%'?`${nombre(+(a-b).toPrecision(2))} point${a-b<2?'':'s'} d'écart`:t.id==='fb_high'||t.u==='ans'?`${avec(+(a-b).toPrecision(3),t.u)} d'écart`:r>=1.95?`${nombre(r>=10?Math.round(r):+r.toFixed(1))} fois ${plus}`:`${nombre(Math.max(1,Math.round((r-1)*100)))} % ${t.g==='sup'||t.id==='sp_pop_totl'?plus:'de plus'}`;
+  return`<figure class="face"><figcaption><b>${ech(P[bon].n)} : ${dit}</b></figcaption>${l.map((k,i)=>`<div class="${k===bon?'gagne':''}">${d[i]}<strong>${ech(P[k].n)}<br><small>${avec(t.v[k],t.u)}</small></strong></div>`).join('')}<figcaption class="muted">${note}${t.g==='sup'&&l.includes('FR')?' France métropolitaine.':''}</figcaption></figure>`}
 function accueil(){$('#info').textContent='';ecranPodium(`${DESSIN}<h1>Plus grand, plus petit</h1><p class="lead">Deux pays s'affichent. Choisis le bon et ta série continue. Les écarts se resserrent, et la première erreur arrête tout.</p><div class="choix">${MODES.map(([k,n],i)=>{const r=recordDe(k);return`<button class="btn ${i?'alt':''}" data-m="${k}">${n}${r?` · record ${r}`:''}</button>`}).join('')}</div>`,mode||'tout');
   $$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;serie=0;vus=new Set;duel()})}
 function duel(){const t=auSort(mode==='tout'?S:S.filter(s=>s.g===mode)),l=Object.entries(t.v);
@@ -34,12 +57,13 @@ function duel(){const t=auSort(mode==='tout'?S:S.filter(s=>s.g===mode)),l=Object
   vus.add(k);$('#info').textContent=`Série : ${serie}`;
   ecran(`<h2>${ech(t.q)}</h2><div class="duel">${[a,b].map(x=>`<button data-k="${x[0]}">${drapeau(x[0],150)}${ech(P[x[0]].n)}<small></small></button>`).join('')}</div><div id="suite"><p class="muted">Touche le pays de ton choix.</p></div>`);
   const bons=a[1]>b[1]?a[0]:b[0],u=t.u;
-  $$('.duel button').forEach(x=>x.onclick=()=>{const ok=x.dataset.k===bons;$$('.duel button').forEach(y=>{y.disabled=true;y.classList.add(y.dataset.k===bons?'g':'p');$('small',y).textContent=avec(t.v[y.dataset.k],u)});
+  $$('.duel button').forEach(x=>x.onclick=()=>{const ok=x.dataset.k===bons;$$('.duel button').forEach(y=>{y.disabled=true;y.classList.add(y.dataset.k===bons?'g':'p');$('small',y).textContent=avec(t.v[y.dataset.k],u)});$('.duel').classList.add('fini');
     if(ok)serie++;const e=ok?null:classer(serie,mode);$('#info').textContent=`Série : ${serie}`;
-    $('#suite').innerHTML=`<div class="entre" style="display:grid;gap:12px"><p class="${ok?'bien':'rate'}">${ok?`Bien vu ! Série de ${serie}.`:`Raté. Ta série s'arrête à ${serie}.`}</p>${source(`${t.s}, ${t.y}`,t.l)}${ok?'':'<div data-nom></div>'}<div class="rang"><button class="btn" id="ok">${ok?'Continuer':'Rejouer'}</button>${ok?'':'<button class="btn alt" id="ac">Changer de thème</button>'}</div>${ok?'':'<div class="carte" id="pod"></div>'}</div>`;
+    $('#suite').innerHTML=`<div class="entre" style="display:grid;gap:12px"><p class="${ok?'bien':'rate'}">${ok?`Bien vu ! Série de ${serie}.`:`Raté. Ta série s'arrête à ${serie}.`}</p>${face(t,[a[0],b[0]],bons)}${ok?'':'<div data-nom></div>'}<div class="rang"><button class="btn" id="ok">${ok?'Continuer':'Rejouer'}</button>${ok?'':'<button class="btn alt" id="ac">Changer de thème</button>'}</div>${source(`${t.s}, ${t.y}`,t.l)}${ok?'':'<div class="carte" id="pod"></div>'}</div>`;
     if(!ok)Podium.afficher($('#pod'),{...POD,jeu:JEU,cat:mode,entree:e,formulaire:$('[data-nom]')});
     $('#ok').onclick=()=>{if(!ok){serie=0;vus=new Set}duel()};if(!ok)$('#ac').onclick=accueil;$('#ok').focus({preventScroll:true});$('#ok').scrollIntoView({block:'nearest'})})}
 donnees('stats','pays').then(([s,p])=>{S=s;P=p;accueil()});
+donnees('./silhouettes.json').then(([f])=>F=f).catch(()=>{});
 </script>
 <script src="/visites.js" data-site="plus-grand-plus-petit" defer></script>
 </body>
