@@ -57,6 +57,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toast{position:fixed;left:50%;top:118px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:10px 16px;border-radius:12px;z-index:30;max-width:90vw;text-align:center}
 .modal{position:fixed;inset:0;background:rgba(10,14,20,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.sheet,.end{--podium:var(--acc)}
 .sheet{background:var(--bg);border-radius:20px;padding:20px;max-width:420px;width:100%;max-height:88dvh;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .ex{display:flex;gap:5px}.ex .t{--t:38px}
 .st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
@@ -67,6 +68,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .dist i.hi{background:var(--ok)}
 input[type=text]{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px Rubik,sans-serif;padding:8px 14px;text-transform:uppercase;letter-spacing:2px}
 .chip{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--card);font-weight:700;font-size:14px}
+@media (max-width:430px){h1{font-size:20px;gap:6px}h1 i{flex:none;width:24px;height:24px;font-size:15px}.ic{padding:0 8px;min-width:40px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.t.rev,.row.shake{animation:none}}
 </style>
 </head>
@@ -78,6 +80,7 @@ input[type=text]{width:100%;min-height:50px;border-radius:12px;border:2px solid 
 <div id="bottom"></div>
 </div>
 <div id="layer"></div>
+<script src="/podium.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -102,9 +105,15 @@ function submit(){
  const g=S.g,w=g.cur.join('');if(g.cur.some(c=>!c))return bad('Il manque des lettres');
  if(!VAL[g.n].has(w))return bad('Mot inconnu du dictionnaire');
  g.rows.push(w);ui.rev=g.rows.length-1;const win=w===sol();g.cur=Array(g.n).fill('');g.pos=0;
- if(win||g.rows.length>=MAXR){g.done=true;g.won=win;const s=S.st[g.n]||(S.st[g.n]={p:0,w:0,s:0,b:0,d:[0,0,0,0,0,0]});s.p++;if(win){s.w++;s.s++;s.b=Math.max(s.b,s.s);s.d[g.rows.length-1]++}else s.s=0;S.upd=Date.now();push()}
+ if(win||g.rows.length>=MAXR){g.done=true;g.won=win;const s=S.st[g.n]||(S.st[g.n]={p:0,w:0,s:0,b:0,d:[0,0,0,0,0,0]});s.p++;if(win){s.w++;s.s++;s.b=Math.max(s.b,s.s);s.d[g.rows.length-1]++}else s.s=0;serie(g,s,win);S.upd=Date.now();push()}
  save();render();
 }
+/* Podium des séries de mots trouvés d'affilée : une ligne par série, qui s'allonge à chaque mot */
+const pod=(el,n,e,q)=>window.Podium&&Podium.afficher(el,{jeu:'mot-cache',cat:String(n),entree:e,formulaire:q,cats:LENS.map(k=>[String(k),k+' lettres']),unite:k=>k+(k>1?' mots':' mot'),nom:'des séries'});
+if(window.Podium)Podium.reprendre('mot-cache',Object.fromEntries(LENS.map(n=>[n,(S.st[n]||{}).b>1&&(S.st[n].s<S.st[n].b)?S.st[n].b:0])));
+function serie(g,s,win){if(!window.Podium)return;S.pod=S.pod||{};const c=String(g.n);g.pod=null;
+ if(!win){g.pod=S.pod[c]||null;S.pod[c]=null;return}
+ if(!S.pod[c]||!Podium.allonger('mot-cache',c,S.pod[c],s.s))S.pod[c]=s.s>1?Podium.ajouter('mot-cache',c,s.s):null;g.pod=S.pod[c]}
 function bad(t){ui.shake=true;render();ui.shake=false;toast(t)}
 let tt;function toast(t){clearTimeout(tt);let e=document.querySelector('.toast');if(!e){e=document.createElement('div');e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;tt=setTimeout(()=>e.remove(),1800)}
 function render(){
@@ -121,11 +130,13 @@ function render(){
  const delay=ui.rev>=0?g.n*130+450:0;
  if(g.done){
   const html=`<div class="end"><p class="muted">${g.won?['Incroyable !','Brillant !','Bien joué !','Pas mal !','Ouf !','De justesse !'][g.rows.length-1]+' Trouvé en '+g.rows.length+' essai'+(g.rows.length>1?'s':''):'Raté, le mot était'}</p><div class="w">${esc(sol())}</div><button class="btn" data-a="new">Nouveau mot</button><div class="two"><button class="btn alt" data-a="copy">Copier le résultat</button><button class="btn alt" data-a="chal">Défier un ami</button></div><p class="muted small">Code de ce mot : <b>${enc(g.n,g.i)}</b></p></div>`;
-  if(delay){$('bottom').innerHTML=kb(ks,true);setTimeout(()=>{if(S.g===g)$('bottom').innerHTML=html},delay)}else $('bottom').innerHTML=html;
+  if(delay){$('bottom').innerHTML=kb(ks,true);setTimeout(()=>{if(S.g===g)fini(html,g)},delay)}else fini(html,g);
  }else $('bottom').innerHTML=kb(ks);
  const m=ui.modal;
  $('layer').innerHTML=m?`<div class="modal" data-a="close"><div class="sheet" role="dialog" aria-modal="true">${m==='help'?help():m==='stats'?stats():chal()}<button class="btn alt" data-a="close">Fermer</button></div></div>`:'';
+ if(m==='stats'){const b=$('layer').querySelector('[data-a=close].btn'),p=document.createElement('div');b.before(p);pod(p,S.n)}
 }
+function fini(html,g){$('bottom').innerHTML=html;const e=$('bottom').querySelector('.end'),p=document.createElement('div'),q=document.createElement('div');if(!g.pod||!window.Podium||Podium.rang('mot-cache',String(g.n),g.pod)<0)return;e.insertBefore(q,e.querySelector('[data-a=new]'));e.append(p);pod(p,g.n,g.pod,q)}
 function kb(ks,off){return `<div class="kb"${off?' style="opacity:.5;pointer-events:none"':''}>`+['AZERTYUIOP','QSDFGHJKLM','>WXCVBN<'].map(r=>'<div class="kr">'+[...r].map(c=>c==='>'?'<button class="k w" data-k="ENT">Entrée</button>':c==='<'?'<button class="k w" data-k="DEL" aria-label="Effacer">⌫</button>':`<button class="k ${ks[c]||''}" data-k="${c}">${c}</button>`).join('')+'</div>').join('')+(S.g.rows.length?'':'<p class="muted small" style="text-align:center">Tape un mot de '+S.g.n+' lettres, puis Entrée. Touche une case pour écrire une lettre où tu veux.</p>')+`<div style="text-align:center"><button class="ic" data-a="skip" style="border:0;color:var(--muted)">Passer ce mot</button></div></div>`}
 const ex=(w,s)=>`<div class="ex">${[...w].map((c,i)=>`<div class="t ${s[i]||''}">${c}</div>`).join('')}</div>`;
 function help(){return `<h2>Comment jouer</h2><p>Trouve le mot caché en ${MAXR} essais. Chaque essai doit être un vrai mot français. Les accents ne comptent pas. Touche une case de la ligne en cours pour y placer une lettre sans remplir les précédentes.</p>${ex('TABLE',['ok'])}<p class="small"><b>T</b> est dans le mot, à la bonne place.</p>${ex('ROUGE',['','mid'])}<p class="small"><b>O</b> est dans le mot, mais ailleurs.</p>${ex('LIVRE',['','','','no'])}<p class="small"><b>R</b> n'est pas dans le mot.</p><p class="small muted">Choisis la longueur du mot en haut, de 4 à 8 lettres. Les parties sont illimitées. « Défi » donne un code pour faire jouer le même mot à un ami.</p>`}

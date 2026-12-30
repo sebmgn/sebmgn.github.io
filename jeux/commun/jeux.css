@@ -31,5 +31,9 @@ body:has(main.large) .haut{max-width:1080px}
 .score{font-family:'Lilita One',Nunito,sans-serif;font-size:clamp(58px,15vw,92px);line-height:1;color:var(--fort)}
 .bien{color:var(--ok);font-weight:800}.rate{color:var(--ko);font-weight:800}
 .source{font-size:14px;color:var(--muted)}
+main{--podium:var(--c);--podium-police:'Lilita One',Nunito,sans-serif;--podium-gras:400}
+main.deux{max-width:1080px}.jeu,.cote{display:flex;flex-direction:column;gap:18px}
+@media (min-width:900px){main.deux{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}.cote{position:sticky;top:8px}body:has(main.deux) .haut{max-width:1080px}}
+[data-nom]:empty{display:none}.pdm-form{background:var(--card)}
 .drapeau{display:block;border-radius:6px;aspect-ratio:4/3;object-fit:cover;box-shadow:0 0 0 1px light-dark(#0002,#fff3)}
 @media (prefers-reduced-motion:no-preference){.entre{animation:entre .25s ease-out}@keyframes entre{from{opacity:0;transform:translateY(8px)}}}
